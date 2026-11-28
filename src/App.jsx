@@ -101,6 +101,23 @@ const fetchPublicCatalogREST = async () => {
   }));
 };
 
+// مستند واحد يحمل الكتالوج كاملاً: قراءة واحدة للزائر بدل ~90 قراءة
+// (حصة الخطة المجانية 50 ألف قراءة يومياً كانت تُستنفد ظهراً في أيام الضغط)
+// يعيش داخل public_catalog بحقول ضمن القائمة البيضاء السبع — لا يحتاج أي تغيير في القواعد
+const SNAPSHOT_DOC_ID = "catalog_snapshot";
+const fetchCatalogSnapshotREST = async () => {
+  const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/artifacts/${appId}/public/data/public_catalog/${SNAPSHOT_DOC_ID}?key=${firebaseConfig.apiKey}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("snapshot REST " + res.status);
+  const data = await res.json();
+  const fields = fromFirestoreFields(data.fields);
+  const items = JSON.parse(fields.specs || "[]");
+  return items.map((it) => ({
+    ...it,
+    createdAt: { seconds: it.createdAtSeconds || 0 },
+  }));
+};
+
 // الـ 20 جهاز المسحوبين من شيت Hessabat_ElAgheza_Abdo مع تحديد النوع
 const GOOGLE_SHEETS_DEVICES = [
   { deviceName: "13 pro max", deviceType: "موبايل", buyPrice: 29000, expectedSellPrice: 34000, sellPrice: 34000, status: "مباع", imei: "350000000000001", specs: "مستعمل - حالة ممتازة", accessories: "", notes: "" },
@@ -384,7 +401,16 @@ export default function App() {
       };
       const loadOnce = async () => {
         try {
-          const items = await fetchPublicCatalogREST();
+          let items;
+          try {
+            items = await fetchCatalogSnapshotREST();
+          } catch (snapErr) {
+            // المستند المجمع غير موجود بعد (أو فشل) — ارجع لقراءة المجموعة كاملة
+            const coll = await fetchPublicCatalogREST();
+            items = coll.filter(
+              (d) => d.id !== SNAPSHOT_DOC_ID && d.deviceName !== SNAPSHOT_DOC_ID
+            );
+          }
           if (cancelled) return;
           writeCache(items);
           applyList(items);
@@ -466,11 +492,45 @@ export default function App() {
       }
     });
     Object.keys(publicCatalogDocs).forEach((id) => {
+      if (id === SNAPSHOT_DOC_ID) return;
       if (!desired[id] && ops < 400) {
         batch.delete(doc(db, "artifacts", appId, "public", "data", "public_catalog", id));
         ops++;
       }
     });
+    // تحديث مستند الكتالوج المجمع (قراءة واحدة للزائر بدل ~90)
+    const snapItems = devices
+      .filter((d) => d.status === "متاح")
+      .map((d) => {
+        const o = { id: d.id };
+        PUBLIC_CATALOG_FIELDS.forEach((k) => {
+          o[k] = d[k] === undefined ? null : d[k];
+        });
+        o.createdAtSeconds = d.createdAt?.seconds || 0;
+        return o;
+      })
+      .sort(
+        (a, b) =>
+          (a.orderIndex ?? 999) - (b.orderIndex ?? 999) ||
+          b.createdAtSeconds - a.createdAtSeconds
+      );
+    const snapJson = JSON.stringify(snapItems);
+    const curSnap = publicCatalogDocs[SNAPSHOT_DOC_ID];
+    if (curSnap?.specs !== snapJson && ops < 399) {
+      batch.set(
+        doc(db, "artifacts", appId, "public", "data", "public_catalog", SNAPSHOT_DOC_ID),
+        {
+          deviceName: SNAPSHOT_DOC_ID,
+          deviceType: "system",
+          specs: snapJson,
+          expectedSellPrice: snapItems.length,
+          status: "snapshot",
+          orderIndex: -1,
+          createdAt: serverTimestamp(),
+        }
+      );
+      ops++;
+    }
     if (ops > 0) batch.commit().catch((err) => console.error("public_catalog sync error:", err));
   }, [user, devices, dataLoading, publicCatalogDocs]);
 
