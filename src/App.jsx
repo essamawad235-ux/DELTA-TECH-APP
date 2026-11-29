@@ -373,7 +373,7 @@ export default function App() {
     };
     const handleReadError = (err) => {
       console.error("Firestore error:", err);
-      setErrorMsg("تعذر قراءة البيانات. تأكد من نشر Firestore Rules.");
+      setErrorMsg("pubdown");
       setDataLoading(false);
     };
 
@@ -1310,6 +1310,18 @@ export default function App() {
 
           {dataLoading ? (
             <div className="py-12 text-center text-slate-400 text-sm">جاري تحميل الأجهزة المتاحة...</div>
+          ) : customerDevices.length === 0 && errorMsg === "pubdown" ? (
+            <div className="bg-amber-500/10 border border-amber-500/40 rounded-2xl py-8 px-4 text-center text-amber-200 text-sm space-y-3">
+              <p>قائمة الأجهزة المستعملة مش بتظهر دلوقتي بسبب ضغط على الموقع، وبترجع تلقائياً قريب.</p>
+              <a
+                href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أعرف الأجهزة المتاحة عندكم: ")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg"
+              >
+                اسأل على واتساب عن الأجهزة المتاحة
+              </a>
+            </div>
           ) : customerDevices.length === 0 ? (
             <div className="bg-slate-900 border border-slate-800 rounded-2xl py-12 text-center text-slate-400 text-sm">
               لا توجد أجهزة متاحة مطابقة للبحث حالياً.
