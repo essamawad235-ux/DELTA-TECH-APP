@@ -90,40 +90,29 @@ const fromFirestoreFields = (fields) => {
   return out;
 };
 
-const fetchPublicCatalogREST = async () => {
-  const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/artifacts/${appId}/public/data/public_catalog?pageSize=500&key=${firebaseConfig.apiKey}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("catalog REST " + res.status);
-  const data = await res.json();
-  return (data.documents || []).map((d) => ({
-    id: d.name.split("/").pop(),
-    ...fromFirestoreFields(d.fields),
-  }));
-};
-
 // مستند واحد يحمل الكتالوج كاملاً: قراءة واحدة للزائر بدل ~90 قراءة
 // (حصة الخطة المجانية 50 ألف قراءة يومياً كانت تُستنفد ظهراً في أيام الضغط)
 // يعيش داخل public_catalog بحقول ضمن القائمة البيضاء السبع — لا يحتاج أي تغيير في القواعد
 const SNAPSHOT_DOC_ID = "catalog_snapshot";
 const fetchCatalogSnapshotREST = async () => {
-  const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/artifacts/${appId}/public/data/public_catalog/${SNAPSHOT_DOC_ID}?key=${firebaseConfig.apiKey}`;
-  // أولاً عبر وسيط Vercel المخزّن 5 دقائق (قراءة واحدة لكل الزوار)، ثم مباشرة كاحتياط
-  let res;
+  // الزائر لا يقرأ Firestore مباشرة أبداً: أولاً وسيط Vercel المخزّن، ثم ملف ثابت مرفق مع الموقع كاحتياط أخير
+  const toItems = (arr) =>
+    arr.map((it) => ({
+      ...it,
+      createdAt: { seconds: it.createdAtSeconds || 0 },
+    }));
   try {
-    res = await fetch("/api/public-catalog");
-    if (!res.ok) res = null;
-  } catch (_) {
-    res = null;
-  }
-  if (!res) res = await fetch(url);
-  if (!res.ok) throw new Error("snapshot REST " + res.status);
-  const data = await res.json();
-  const fields = fromFirestoreFields(data.fields);
-  const items = JSON.parse(fields.specs || "[]");
-  return items.map((it) => ({
-    ...it,
-    createdAt: { seconds: it.createdAtSeconds || 0 },
-  }));
+    const res = await fetch("/api/public-catalog");
+    if (res.ok) {
+      const data = await res.json();
+      const fields = fromFirestoreFields(data.fields);
+      return toItems(JSON.parse(fields.specs || "[]"));
+    }
+  } catch (_) {}
+  const res2 = await fetch("/catalog-fallback.json");
+  if (!res2.ok) throw new Error("static catalog " + res2.status);
+  const data2 = await res2.json();
+  return toItems(Array.isArray(data2.items) ? data2.items : []);
 };
 
 // الـ 20 جهاز المسحوبين من شيت Hessabat_ElAgheza_Abdo مع تحديد النوع
@@ -409,16 +398,7 @@ export default function App() {
       };
       const loadOnce = async () => {
         try {
-          let items;
-          try {
-            items = await fetchCatalogSnapshotREST();
-          } catch (snapErr) {
-            // المستند المجمع غير موجود بعد (أو فشل) — ارجع لقراءة المجموعة كاملة
-            const coll = await fetchPublicCatalogREST();
-            items = coll.filter(
-              (d) => d.id !== SNAPSHOT_DOC_ID && d.deviceName !== SNAPSHOT_DOC_ID
-            );
-          }
+          const items = await fetchCatalogSnapshotREST();
           if (cancelled) return;
           writeCache(items);
           applyList(items);
@@ -2274,5 +2254,6 @@ export default function App() {
     </div>
   );
     }
+
 
 
