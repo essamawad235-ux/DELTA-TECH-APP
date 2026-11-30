@@ -112,7 +112,9 @@ const fetchCatalogSnapshotREST = async () => {
   const res2 = await fetch("/catalog-fallback.json");
   if (!res2.ok) throw new Error("static catalog " + res2.status);
   const data2 = await res2.json();
-  return toItems(Array.isArray(data2.items) ? data2.items : []);
+  const list = toItems(Array.isArray(data2.items) ? data2.items : []);
+  list.fallbackDate = String(data2.updated || "").slice(0, 10) || "قديم";
+  return list;
 };
 
 // الـ 20 جهاز المسحوبين من شيت Hessabat_ElAgheza_Abdo مع تحديد النوع
@@ -254,6 +256,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
+  const [snapshotNote, setSnapshotNote] = useState("");
   const [importing, setImporting] = useState(false);
   const [copiedId, setCopiedId] = useState("");
   const fileInputRef = useRef(null);
@@ -400,7 +403,12 @@ export default function App() {
         try {
           const items = await fetchCatalogSnapshotREST();
           if (cancelled) return;
-          writeCache(items);
+          if (items.fallbackDate) {
+            setSnapshotNote(items.fallbackDate);
+          } else {
+            setSnapshotNote("");
+            writeCache(items);
+          }
           applyList(items);
         } catch (err) {
           console.error("Catalog REST error:", err);
@@ -1197,6 +1205,11 @@ export default function App() {
               <p className="text-sm text-slate-400 max-w-xl">
                 أجهزة مفحوصة بمواصفات وأسعار واضحة. أكّد التوفر على واتساب قبل ما تيجي — {SHOP_INFO.address}
               </p>
+              {snapshotNote && (
+                <p className="text-xs text-amber-200 max-w-xl mt-2">
+                  دي نسخة محفوظة من القائمة بتاريخ {snapshotNote} وممكن تكون اتغيرت. أكّد التوفر والسعر على واتساب قبل ما تيجي.
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs" dir="ltr">
               <a href={`tel:${SHOP_INFO.phones[0]}`} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-3.5 py-2 rounded-xl transition">{SHOP_INFO.phones[0]}</a>
