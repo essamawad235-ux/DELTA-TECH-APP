@@ -9,10 +9,10 @@ const MODELS = ['iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max', 'iPhone 12', 
 const STORAGES = [64, 128, 256, 512, 1024];
 
 const DEMO_UI = typeof window !== 'undefined' && /[?&]demo=1/.test(window.location.search);
-const card = 'bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 scroll-mt-28';
-const input = 'w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-cyan-500';
+const card = 'bg-gradient-to-b from-white/[0.05] to-white/[0.02] border border-white/10 rounded-3xl p-5 sm:p-8 scroll-mt-28';
+const input = 'w-full bg-[#060a12] border border-white/10 rounded-2xl px-4 py-3 text-base text-white focus:outline-none focus:border-cyan-400/70';
 const lbl = 'block text-xs text-slate-400 mt-4 mb-1.5';
-const btn = 'inline-block bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-3 rounded-xl text-sm font-semibold transition';
+const btn = 'inline-block bg-gradient-to-l from-emerald-400 to-emerald-500 hover:brightness-110 text-slate-950 px-6 py-3 rounded-2xl text-sm font-extrabold transition';
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const wa = (text) => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
 const WA_AHMED = '201121410749';
@@ -58,7 +58,7 @@ function ValuationForm() {
 
   return (
     <section id="valuation" style={{ scrollMarginTop: 150 }} className={card}>
-      <h2 className="text-xl font-bold text-white mb-1">اعرف سعر جهازك قبل ما تيجي</h2>
+      <h2 className="text-2xl font-extrabold text-white mb-1">اعرف سعر جهازك قبل ما تيجي</h2>
       <p className="text-sm text-slate-400 mb-1">تقييم مبدئي لآيفون 13 و15 (128 جيجا) بحالة سليمة وبالعلبة. الرقم ده سعر شراء تقريبي من المحل للجهاز، مش سعر بيعه. باقي الأجهزة والحالات بتتقيّم بعد الفحص. السعر النهائي بعد الفحص في الفرع.</p>
       {DEMO_UI && <div className={note + ' mb-2 font-bold'}>نسخة تجريبية: أي رقم هنا مش عرض حقيقي ومش معتمد.</div>}
       <form onSubmit={send}>
@@ -134,7 +134,7 @@ function NewCatalog() {
   const items = [...d.items].sort((a, b) => Number(b.available) - Number(a.available));
   return (
     <section id="new-iphone" style={{ scrollMarginTop: 150 }} className={card}>
-      <h2 className="text-xl font-bold text-white mb-3">آيفون جديد</h2>
+      <h2 className="text-2xl font-extrabold text-white mb-3">آيفون جديد</h2>
       <p className={note + ' mb-2'}>
         أكّد التوفر والسعر على واتساب.
         {d.updated ? <>{' آخر تحديث للقائمة: '}<span dir="ltr" style={{ whiteSpace: 'nowrap' }}>{d.updated}</span></> : null}
@@ -164,8 +164,8 @@ function NewCatalog() {
 
 export default function Valuation() {
   return (
-    <div dir="rtl" className="bg-slate-950 text-slate-100 font-sans pb-12">
-      <div className="max-w-7xl mx-auto px-4 pt-2 grid gap-4 lg:grid-cols-2 items-start">
+    <div dir="rtl" className="bg-[#060a12] text-slate-100 font-sans pb-12">
+      <div className="max-w-6xl mx-auto px-4 pt-2 grid gap-4 lg:grid-cols-2 items-start">
         <ValuationForm />
         <NewCatalog />
       </div>
@@ -173,3 +173,4 @@ export default function Valuation() {
     </div>
   );
 }
+

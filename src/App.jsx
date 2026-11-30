@@ -1166,98 +1166,61 @@ export default function App() {
   // ==========================================
   if (!isStaff) {
     return (
-      <div dir="rtl" className="min-h-screen bg-slate-950 text-slate-100 font-sans">
-        <header className="bg-slate-950/90 border-b border-slate-800/80 sm:sticky sm:top-0 z-30 backdrop-blur-xl">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <img src={LOGO} alt={SHOP_INFO.name} width="44" height="44" className="w-11 h-11 rounded-xl border border-cyan-500/30 object-cover" />
-              <div>
-                <h1 className="text-lg sm:text-xl font-extrabold tracking-wide text-white">{SHOP_INFO.name}</h1>
-                <p className="text-[11px] sm:text-xs text-slate-400">{SHOP_INFO.address}</p>
+      <div dir="rtl" className="min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.14),transparent_60%)]" />
+        <header className="bg-[#060a12]/80 border-b border-white/10 sm:sticky sm:top-0 z-30 backdrop-blur-xl">
+          <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <img src={LOGO} alt={SHOP_INFO.name} width="40" height="40" className="w-10 h-10 rounded-xl ring-1 ring-white/15 object-cover" />
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg font-extrabold tracking-[0.12em] text-white leading-tight">{SHOP_INFO.name}</h1>
+                <p className="text-[11px] text-slate-400 truncate">{SHOP_INFO.address}</p>
               </div>
             </div>
 
-            <nav className="order-last sm:order-none w-full sm:w-auto flex gap-2">
-              <a
-                href="#valuation"
-                onClick={(e) => { const t = document.getElementById("valuation"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }}
-                className="flex-1 sm:flex-none text-center bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-bold transition"
-              >
-                قيّم جهازك
-              </a>
-              <a
-                href="#new-iphone"
-                onClick={(e) => { const t = document.getElementById("new-iphone"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }}
-                className="flex-1 sm:flex-none text-center bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 px-4 py-2.5 rounded-xl text-sm font-semibold transition"
-              >
-                آيفون جديد
-              </a>
+            <nav className="hidden md:flex items-center gap-1 text-sm text-slate-300">
+              <a href="#devices" onClick={(e) => { const t = document.getElementById("devices"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }} className="px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition">الأجهزة</a>
+              <a href="#new-iphone" onClick={(e) => { const t = document.getElementById("new-iphone"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }} className="px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition">آيفون جديد</a>
+              <a href="#valuation" onClick={(e) => { const t = document.getElementById("valuation"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }} className="px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition">قيّم جهازك</a>
+              <a href="#services" onClick={(e) => { const t = document.getElementById("services"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }} className="px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition">خدماتنا</a>
+            </nav>
+
+            <div className="flex items-center gap-2 shrink-0">
               <a
                 href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أسأل عن آيفون معين: ")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 sm:flex-none text-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-extrabold transition"
+                className="bg-gradient-to-l from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition"
               >
                 واتساب
               </a>
-              <a
-                href="#services"
-                onClick={(e) => { const t = document.getElementById("services"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }}
-                className="hidden sm:inline-block text-center bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition"
+              <button
+                onClick={() => setShowLoginModal(true)}
+                aria-label="دخول الموظفين / الإدارة"
+                title="دخول الموظفين / الإدارة"
+                className="text-slate-600 hover:text-cyan-300 p-2 rounded-xl transition"
               >
-                خدماتنا
-              </a>
-            </nav>
-
-            <button
-              onClick={() => setShowLoginModal(true)}
-              className="flex items-center gap-2 text-slate-500 hover:text-cyan-300 px-2 py-2 rounded-xl text-[11px] sm:text-xs transition"
-            >
-              <IconLock className="w-3.5 h-3.5" />
-              <span>دخول الموظفين / الإدارة</span>
-            </button>
+                <IconLock className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </header>
-        <section className="max-w-7xl mx-auto px-4 pt-5">
-          <div className="rounded-2xl border border-emerald-500/30 bg-slate-900/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-white">عندنا كمان آيفونات تانية</h2>
-              <p className="text-sm sm:text-base text-slate-300 mt-1">مش لاقي الجهاز اللي عايزه؟ ابعتلنا اسم الموديل والمساحة على واتساب ونرد عليك بالمتاح والسعر.</p>
-            </div>
-            <a
-              href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أسأل عن آيفون معين: ")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 text-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-8 py-4 rounded-2xl text-lg font-extrabold transition"
-            >
-              ابعتلنا على واتساب
-            </a>
-          </div>
-        </section>
-
 
         <Hero />
-        <main className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="text-xl font-bold text-white">الأجهزة المتاحة حالياً</h2>
-              <p className="text-sm text-slate-300">
-                تصفح الأجهزة المتوفرة لدينا بالمواصفات والأسعار — {SHOP_INFO.address}
+        <main className="max-w-6xl mx-auto px-4 py-10 space-y-8">
+          <div id="devices" style={{ scrollMarginTop: 90 }} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <span className="w-1.5 h-7 rounded-full bg-gradient-to-b from-cyan-300 to-emerald-400" />
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">الأجهزة المتاحة حالياً</h2>
+              </div>
+              <p className="text-sm text-slate-400 max-w-xl">
+                أجهزة مفحوصة بمواصفات وأسعار واضحة. أكّد التوفر على واتساب قبل ما تيجي — {SHOP_INFO.address}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <a
-                href={`tel:${SHOP_INFO.phones[0]}`}
-                className="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3.5 py-2 rounded-xl transition"
-              >
-                اتصل بنا: {SHOP_INFO.phones[0]}
-              </a>
-              <a
-                href={`tel:${SHOP_INFO.phones[1]}`}
-                className="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3.5 py-2 rounded-xl transition"
-              >
-                {SHOP_INFO.phones[1]}
-              </a>
+            <div className="flex flex-wrap items-center gap-2 text-xs" dir="ltr">
+              <a href={`tel:${SHOP_INFO.phones[0]}`} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-3.5 py-2 rounded-xl transition">{SHOP_INFO.phones[0]}</a>
+              <a href={`tel:${SHOP_INFO.phones[1]}`} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-3.5 py-2 rounded-xl transition">{SHOP_INFO.phones[1]}</a>
             </div>
           </div>
 
@@ -1287,7 +1250,7 @@ export default function App() {
                 placeholder="ابحث عن جهاز أو مواصفات..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl pr-11 pl-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                className="w-full bg-white/[0.04] border border-white/10 rounded-2xl pr-11 pl-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400/70 focus:bg-white/[0.06] transition"
               />
             </div>
 
@@ -1296,10 +1259,10 @@ export default function App() {
                 <button
                   key={type}
                   onClick={() => setTypeFilter(type)}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition ${
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition ${
                     typeFilter === type
-                      ? "bg-cyan-600 border-cyan-500 text-white"
-                      : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+                      ? "bg-gradient-to-l from-cyan-300 to-emerald-300 border-transparent text-slate-950"
+                      : "bg-white/[0.04] border-white/10 text-slate-300 hover:text-white hover:bg-white/10"
                   }`}
                 >
                   {type === "all" ? "كل الأنواع" : type}
@@ -1311,23 +1274,23 @@ export default function App() {
           {dataLoading ? (
             <div className="py-12 text-center text-slate-400 text-sm">جاري تحميل الأجهزة المتاحة...</div>
           ) : customerDevices.length === 0 && errorMsg === "pubdown" ? (
-            <div className="bg-amber-500/10 border border-amber-500/40 rounded-2xl py-8 px-4 text-center text-amber-200 text-sm space-y-3">
+            <div className="bg-amber-400/10 border border-amber-300/30 rounded-3xl py-10 px-4 text-center text-amber-100 text-sm space-y-4">
               <p>قائمة الأجهزة المستعملة مش بتظهر دلوقتي بسبب ضغط على الموقع، وبترجع تلقائياً قريب.</p>
               <a
                 href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أعرف الأجهزة المتاحة عندكم: ")}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-block bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg"
+                className="inline-block bg-gradient-to-l from-emerald-400 to-emerald-500 text-slate-950 font-extrabold px-6 py-3 rounded-2xl"
               >
                 اسأل على واتساب عن الأجهزة المتاحة
               </a>
             </div>
           ) : customerDevices.length === 0 ? (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl py-12 text-center text-slate-400 text-sm">
+            <div className="bg-white/[0.03] border border-white/10 rounded-3xl py-12 text-center text-slate-400 text-sm">
               لا توجد أجهزة متاحة مطابقة للبحث حالياً.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {customerDevices.map((item) => {
                 const displayPrice = Number(item.expectedSellPrice) || 0;
                 const isFocused = item.id === focusedDeviceId;
@@ -1337,44 +1300,41 @@ export default function App() {
                 return (
                   <div
                     key={item.id}
-                    className={`bg-slate-900 rounded-xl p-5 flex flex-col justify-between gap-4 transition border ${
+                    className={`group relative rounded-3xl p-5 flex flex-col justify-between gap-5 transition duration-300 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] hover:-translate-y-0.5 ${
                       isFocused
-                        ? "border-cyan-400 ring-2 ring-cyan-500/30"
-                        : "border-slate-800 hover:border-cyan-500/40"
+                        ? "border-cyan-300 ring-2 ring-cyan-400/30"
+                        : "border-white/10 hover:border-cyan-300/40"
                     }`}
                   >
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="inline-block text-[11px] text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-md mb-1">
-                            {item.deviceType || "موبايل"}
-                          </span>
-                          <h3 className="text-lg font-bold text-white">{item.deviceName}</h3>
-                        </div>
-                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                          متاح
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-cyan-200 bg-cyan-400/10 border border-cyan-300/20 px-2.5 py-1 rounded-full">
+                          {item.deviceType || "موبايل"}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> متاح
                         </span>
                       </div>
-                      <p className="text-sm text-slate-400">
+                      <h3 className="text-xl font-extrabold text-white leading-snug">{item.deviceName}</h3>
+                      <p className="text-sm text-slate-400 leading-relaxed min-h-[2.5rem]">
                         {item.specs || "متوفر بالفرع"}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[11px] text-slate-500">السعر</div>
-                        <div className="text-2xl font-bold text-white">
-                          {displayPrice > 0 ? `${displayPrice.toLocaleString()} ج.م` : "تواصل للسعر"}
-                        </div>
+                    <div className="pt-4 border-t border-white/10 space-y-3">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-[11px] text-slate-500">السعر</span>
+                        <span className="text-2xl font-extrabold text-white">
+                          {displayPrice > 0 ? <>{displayPrice.toLocaleString()} <span className="text-sm font-bold text-slate-400">ج.م</span></> : "تواصل للسعر"}
+                        </span>
                       </div>
-
                       <a
                         href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${waText}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-xs font-bold transition"
+                        className="block text-center bg-white/[0.06] group-hover:bg-emerald-400 group-hover:text-slate-950 border border-white/10 group-hover:border-transparent text-white px-4 py-3 rounded-2xl text-sm font-bold transition"
                       >
-                        تواصل واتساب
+                        اسأل على واتساب
                       </a>
                     </div>
                   </div>
@@ -1382,6 +1342,20 @@ export default function App() {
               })}
             </div>
           )}
+          <section className="rounded-3xl border border-emerald-300/20 bg-gradient-to-l from-emerald-400/10 via-cyan-400/5 to-transparent p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-white">مش لاقي الجهاز اللي عايزه؟</h2>
+              <p className="text-sm sm:text-base text-slate-300 mt-1">ابعتلنا اسم الموديل والمساحة على واتساب ونرد عليك بالمتاح والسعر.</p>
+            </div>
+            <a
+              href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أسأل عن آيفون معين: ")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 text-center bg-gradient-to-l from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 px-8 py-4 rounded-2xl text-base font-extrabold shadow-lg shadow-emerald-500/20 transition"
+            >
+              ابعتلنا على واتساب
+            </a>
+          </section>
           <Services />
         </main>
 
@@ -2300,4 +2274,5 @@ export default function App() {
     </div>
   );
     }
+
 
