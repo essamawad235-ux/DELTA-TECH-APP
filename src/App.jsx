@@ -55,13 +55,22 @@ const SHOP_INFO = {
 
 // ألوان الأجهزة: تظهر للزائر كدائرة ملوّنة بدل كلمة اللون في اسم الجهاز
 const DEVICE_COLORS = [
-  { hex: "#111827", label: "أسود", keys: ["أسود", "اسود", "black", "midnight"] },
+  // درجات محددة باسمين (لازم تفضل فوق الألوان العامة عشان المطابقة بالترتيب)
+  { hex: "#BFA48D", label: "تيتانيوم صحراوي", keys: ["desert titanium", "تيتانيوم صحراوي", "صحراوي"] },
+  { hex: "#BDB6AA", label: "تيتانيوم طبيعي", keys: ["natural titanium", "تيتانيوم طبيعي"] },
+  { hex: "#3F4A5C", label: "أزرق تيتانيوم", keys: ["blue titanium", "أزرق تيتانيوم"] },
+  { hex: "#2E3A57", label: "أزرق غامق", keys: ["deep blue", "blueblack", "أزرق غامق"] },
+  { hex: "#9DB1C6", label: "فضي مزرق", keys: ["titanium silverblue", "silverblue", "فضي مزرق"] },
+  { hex: "#9269D6", label: "بنفسجي مزرق", keys: ["ultramarine", "بنفسجي مزرق"] },
+  { hex: "#F07F9F", label: "مرجاني", keys: ["coral red", "coral", "مرجاني"] },
+  { hex: "#BBD6EA", label: "أزرق جليدي", keys: ["glacier blue", "glacier", "أزرق جليدي", "جليدي"] },
+  { hex: "#111827", label: "أسود", keys: ["أسود", "اسود", "black", "midnight", "jet black"] },
   { hex: "#374151", label: "جرافيت", keys: ["جرافيت", "graphite"] },
   { hex: "#f8fafc", label: "أبيض", keys: ["أبيض", "ابيض", "white", "starlight"] },
-  { hex: "#38bdf8", label: "سماوي", keys: ["سماوي", "sierra", "pacific"] },
+  { hex: "#38bdf8", label: "سماوي", keys: ["سماوي", "sierra", "pacific", "sky blue", "light blue"] },
   { hex: "#2563eb", label: "أزرق", keys: ["أزرق", "ازرق", "blue", "alpine"] },
   { hex: "#16a34a", label: "أخضر", keys: ["أخضر", "اخضر", "green"] },
-  { hex: "#881337", label: "عنابي", keys: ["عنابي"] },
+  { hex: "#6E1F30", label: "عنابي", keys: ["burgundy", "عنابي"] },
   { hex: "#dc2626", label: "أحمر", keys: ["أحمر", "احمر", "red"] },
   { hex: "#7c3aed", label: "بنفسجي", keys: ["بنفسجي", "أرجواني", "ارجواني", "purple"] },
   { hex: "#ec4899", label: "وردي", keys: ["وردي", "روز", "pink", "rose"] },
@@ -173,7 +182,7 @@ const fetchCatalogSnapshotREST = async () => {
       return toItems(JSON.parse(fields.specs || "[]"));
     }
   } catch (_) {}
-  const res2 = await fetch("/catalog-fallback.json");
+  const res2 = await fetch(new URL("catalog-fallback.json", document.baseURI).href);
   if (!res2.ok) throw new Error("static catalog " + res2.status);
   const data2 = await res2.json();
   const list = toItems(Array.isArray(data2.items) ? data2.items : []);
