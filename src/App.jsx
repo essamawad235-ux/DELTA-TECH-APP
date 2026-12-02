@@ -126,6 +126,29 @@ const iphoneSortKey = (name) => {
   return gen * 10 + tier;
 };
 
+const isIphoneName = (name) => iphoneSortKey(name) !== null;
+
+// ماركات الأندرويد المعروفة — للفلترة في صفحة العملاء
+const ANDROID_BRANDS = [
+  { id: "samsung", label: "سامسونج", re: /samsung|galaxy|^\s*(a|s|m|f|j)\s?\d|fold|flip/i },
+  { id: "xiaomi", label: "شاومي", re: /xiaomi|redmi|poco/i },
+  { id: "oppo", label: "أوبو", re: /oppo/i },
+  { id: "realme", label: "ريلمي", re: /realme/i },
+  { id: "honor", label: "هونر", re: /honor/i },
+  { id: "huawei", label: "هواوي", re: /huawei/i },
+  { id: "nothing", label: "ناثينج", re: /nothing/i },
+  { id: "vivo", label: "فيفو", re: /vivo/i },
+  { id: "nokia", label: "نوكيا", re: /nokia/i },
+  { id: "infinix", label: "انفينكس", re: /infinix/i },
+  { id: "tecno", label: "تيكنو", re: /tecno/i },
+];
+const detectAndroidBrand = (name) => {
+  if (!name) return null;
+  const s = String(name);
+  for (const b of ANDROID_BRANDS) if (b.re.test(s)) return b.id;
+  return null;
+};
+
 const OTHER_ACCOUNTS = ["بيكا", "الهواري", "تك لاين"];
 const OTHER_ACCOUNT_LABELS = {
   "بيكا": { due: "مستحق لبيكا", cost: "بتكلفة بيكا" },
@@ -133,7 +156,10 @@ const OTHER_ACCOUNT_LABELS = {
   "تك لاين": { due: "مستحق لتك لاين", cost: "بتكلفة تك لاين" },
 };
 const isOtherAccount = (d) => d && OTHER_ACCOUNTS.includes(d.clientOrSupplier);
-const DEVICE_TYPES = ["موبايل", "تابلت", "ساعة", "بلايستيشن", "لابتوب", "أخرى"];
+const DEVICE_TYPES = ["موبايل", "تابلت", "ساعة", "سماعات", "بلايستيشن", "لابتوب", "أخرى"];
+
+// سماعات: نوع مستقل في الإدارة، والأجهزة القديمة المتسجلة "أخرى" بتتلم عليه بالاسم
+const isHeadphonesName = (name) => /airpods|earpods|buds|headphone|beats|سماع/i.test(String(name || ""));
 
 const INVOICE_TERMS = [
   "يسري الضمان لمدة 14 يوماً من تاريخ الفاتورة على عيوب الصناعة فقط.",
@@ -370,6 +396,7 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [brandFilter, setBrandFilter] = useState("all");
 
   // نافذة «بيع» السريعة
   const [sellingItem, setSellingItem] = useState(null);
@@ -1023,11 +1050,25 @@ export default function App() {
   const customerDevices = useMemo(() => {
     const list = devices.filter((item) => {
       const isAvailable = item.status === "متاح";
-      const matchesType = typeFilter === "all" || (item.deviceType || "موبايل") === typeFilter;
+      const type = item.deviceType || "موبايل";
+      // اللابتوب مش بيظهر في صفحة العملاء خالص (السجلات موجودة في الإدارة)
+      if (type === "لابتوب") return false;
+      let matchesType;
+      if (typeFilter === "all") matchesType = true;
+      else if (typeFilter === "ايفون") matchesType = type === "موبايل" && isIphoneName(item.deviceName);
+      else if (typeFilter === "اندرويد") matchesType = type === "موبايل" && !isIphoneName(item.deviceName);
+      else if (typeFilter === "سماعات") matchesType = type === "سماعات" || (type === "أخرى" && isHeadphonesName(item.deviceName));
+      else if (typeFilter === "أخرى") matchesType = type === "أخرى" && !isHeadphonesName(item.deviceName);
+      else matchesType = type === typeFilter;
+      let matchesBrand = true;
+      if (typeFilter === "اندرويد" && brandFilter !== "all") {
+        const b = detectAndroidBrand(item.deviceName);
+        matchesBrand = brandFilter === "other" ? b === null : b === brandFilter;
+      }
       const matchesSearch =
         item.deviceName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.specs?.toLowerCase().includes(searchTerm.toLowerCase());
-      return isAvailable && matchesType && matchesSearch;
+      return isAvailable && matchesType && matchesBrand && matchesSearch;
     });
 
     // الآيفونات بالموديل (الأحدث أولاً)، وباقي الأجهزة بالسعر زي ما كان
@@ -1041,7 +1082,24 @@ export default function App() {
     });
     if (!focusedDeviceId) return sorted;
     return [...sorted].sort((a, b) => (a.id === focusedDeviceId ? -1 : b.id === focusedDeviceId ? 1 : 0));
-  }, [devices, searchTerm, typeFilter, focusedDeviceId]);
+  }, [devices, searchTerm, typeFilter, brandFilter, focusedDeviceId]);
+
+  // ماركات الأندرويد الموجودة فعلاً في الأجهزة المتاحة (لعرض فلاتر الماركات)
+  const androidBrandsPresent = useMemo(() => {
+    const counts = {};
+    let other = 0;
+    devices
+      .filter((d) => (d.deviceType || "موبايل") === "موبايل" && d.status === "متاح" && !isIphoneName(d.deviceName))
+      .forEach((d) => {
+        const b = detectAndroidBrand(d.deviceName);
+        if (b) counts[b] = (counts[b] || 0) + 1;
+        else other++;
+      });
+    return {
+      brands: ANDROID_BRANDS.filter((b) => counts[b.id]),
+      hasOther: other > 0,
+    };
+  }, [devices]);
 
   const focusedDeviceNotAvailable = useMemo(() => {
     if (!focusedDeviceId || dataLoading) return false;
@@ -1330,20 +1388,60 @@ export default function App() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {["all", ...DEVICE_TYPES].map((type) => (
+              {["all", "ايفون", "اندرويد", "تابلت", "ساعة", "سماعات", "بلايستيشن", "أخرى"].map((type) => (
                 <button
                   key={type}
-                  onClick={() => setTypeFilter(type)}
+                  onClick={() => { setTypeFilter(type); setBrandFilter("all"); }}
                   className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition ${
                     typeFilter === type
                       ? "bg-gradient-to-l from-cyan-300 to-emerald-300 border-transparent text-slate-950"
                       : "bg-white/[0.04] border-white/10 text-slate-300 hover:text-white hover:bg-white/10"
                   }`}
                 >
-                  {type === "all" ? "كل الأنواع" : type}
+                  {type === "all" ? "كل الأنواع" : type === "ايفون" ? "آيفون" : type === "اندرويد" ? "أندرويد" : type}
                 </button>
               ))}
             </div>
+
+            {typeFilter === "اندرويد" && (androidBrandsPresent.brands.length > 0 || androidBrandsPresent.hasOther) && (
+              <div className="flex flex-wrap gap-2 pr-1 border-r-2 border-cyan-400/30">
+                <button
+                  onClick={() => setBrandFilter("all")}
+                  className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition ${
+                    brandFilter === "all"
+                      ? "bg-cyan-400/20 border-cyan-300/60 text-cyan-200"
+                      : "bg-white/[0.03] border-white/10 text-slate-400 hover:text-white"
+                  }`}
+                >
+                  كل الأندرويد
+                </button>
+                {androidBrandsPresent.brands.map((b) => (
+                  <button
+                    key={b.id}
+                    onClick={() => setBrandFilter(b.id)}
+                    className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition ${
+                      brandFilter === b.id
+                        ? "bg-cyan-400/20 border-cyan-300/60 text-cyan-200"
+                        : "bg-white/[0.03] border-white/10 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {b.label}
+                  </button>
+                ))}
+                {androidBrandsPresent.hasOther && (
+                  <button
+                    onClick={() => setBrandFilter("other")}
+                    className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition ${
+                      brandFilter === "other"
+                        ? "bg-cyan-400/20 border-cyan-300/60 text-cyan-200"
+                        : "bg-white/[0.03] border-white/10 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    ماركات تانية
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {dataLoading ? (
