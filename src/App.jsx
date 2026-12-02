@@ -100,6 +100,7 @@ const iphoneSortKey = (name) => {
   const s = String(name).toLowerCase();
   const looksIphone = /iphone|^\s*ip\s?\d|^\s*ip\s?x|^\s*\d{2}\s*(pro|plus|mini)|^\s*x[srm]/.test(s);
   if (!looksIphone) return null;
+  if (/air/.test(s)) return 169; // iPhone Air: تحت عيلة 17 مباشرة
   let gen = 0;
   let m = s.match(/(?:iphone|ip)\s?(\d{1,2})/) || s.match(/^\s*(\d{2})\b/);
   if (m) gen = parseInt(m[1], 10);
