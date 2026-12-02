@@ -53,6 +53,79 @@ const SHOP_INFO = {
   whatsapp: "201111860871",
 };
 
+// ألوان الأجهزة: تظهر للزائر كدائرة ملوّنة بدل كلمة اللون في اسم الجهاز
+const DEVICE_COLORS = [
+  // درجات محددة باسمين (لازم تفضل فوق الألوان العامة عشان المطابقة بالترتيب)
+  { hex: "#BFA48D", label: "تيتانيوم صحراوي", keys: ["desert titanium", "تيتانيوم صحراوي", "صحراوي"] },
+  { hex: "#BDB6AA", label: "تيتانيوم طبيعي", keys: ["natural titanium", "تيتانيوم طبيعي"] },
+  { hex: "#3F4A5C", label: "أزرق تيتانيوم", keys: ["blue titanium", "أزرق تيتانيوم"] },
+  { hex: "#2E3A57", label: "أزرق غامق", keys: ["deep blue", "blueblack", "أزرق غامق"] },
+  { hex: "#9DB1C6", label: "فضي مزرق", keys: ["titanium silverblue", "silverblue", "فضي مزرق"] },
+  { hex: "#9269D6", label: "بنفسجي مزرق", keys: ["ultramarine", "بنفسجي مزرق"] },
+  { hex: "#F07F9F", label: "مرجاني", keys: ["coral red", "coral", "مرجاني"] },
+  { hex: "#BBD6EA", label: "أزرق جليدي", keys: ["glacier blue", "glacier", "أزرق جليدي", "جليدي"] },
+  { hex: "#111827", label: "أسود", keys: ["أسود", "اسود", "black", "midnight", "jet black"] },
+  { hex: "#374151", label: "جرافيت", keys: ["جرافيت", "graphite"] },
+  { hex: "#f8fafc", label: "أبيض", keys: ["أبيض", "ابيض", "white", "starlight"] },
+  { hex: "#38bdf8", label: "سماوي", keys: ["سماوي", "sierra", "pacific", "sky blue", "light blue"] },
+  { hex: "#2563eb", label: "أزرق", keys: ["أزرق", "ازرق", "blue", "alpine"] },
+  { hex: "#16a34a", label: "أخضر", keys: ["أخضر", "اخضر", "green"] },
+  { hex: "#6E1F30", label: "عنابي", keys: ["burgundy", "عنابي"] },
+  { hex: "#dc2626", label: "أحمر", keys: ["أحمر", "احمر", "red"] },
+  { hex: "#7c3aed", label: "بنفسجي", keys: ["بنفسجي", "أرجواني", "ارجواني", "purple"] },
+  { hex: "#ec4899", label: "وردي", keys: ["وردي", "روز", "pink", "rose"] },
+  { hex: "#d4af37", label: "ذهبي", keys: ["ذهبي", "gold"] },
+  { hex: "#c0c0c0", label: "فضي", keys: ["فضي", "silver"] },
+  { hex: "#9aa0a6", label: "تيتانيوم", keys: ["تيتانيوم", "titanium"] },
+  { hex: "#6b7280", label: "رمادي", keys: ["رمادي", "gray", "grey"] },
+  { hex: "#ea580c", label: "برتقالي", keys: ["برتقالي", "orange"] },
+  { hex: "#eab308", label: "أصفر", keys: ["أصفر", "اصفر", "yellow"] },
+  { hex: "#92400e", label: "بني", keys: ["بني", "brown"] },
+  { hex: "#d6c9a8", label: "بيج", keys: ["بيج"] },
+  { hex: "#1e3a8a", label: "كحلي", keys: ["كحلي", "نيلي", "navy"] },
+];
+const colorKeyRegex = (k) => new RegExp(`(^|[^\\p{L}])${k.toLowerCase()}(?![\\p{L}])`, "u");
+const getDeviceColor = (item) => {
+  const hay = `${item.deviceName || ""} ${item.specs || ""}`.toLowerCase();
+  for (const c of DEVICE_COLORS) {
+    if (c.keys.some((k) => colorKeyRegex(k).test(hay))) return c;
+  }
+  return null;
+};
+const stripDeviceColor = (text) => {
+  if (!text) return text;
+  let out = text;
+  DEVICE_COLORS.forEach((c) =>
+    c.keys.forEach((k) => {
+      out = out.replace(new RegExp(`(^|[^\\p{L}])${k}(?![\\p{L}])`, "giu"), "$1");
+    })
+  );
+  return out.replace(/[\s\u060C،\-–—]+$/, "").replace(/^[\s\u060C،\-–—]+/, "").replace(/\s{2,}/g, " ").trim();
+};
+
+// ترتيب الآيفون بالموديل: الأحدث أولاً (18 Pro Max ثم 18 Pro ثم 18 ثم 17 Pro Max ...)
+const iphoneSortKey = (name) => {
+  if (!name) return null;
+  const s = String(name).toLowerCase();
+  const looksIphone = /iphone|^\s*ip\s?\d|^\s*ip\s?x|^\s*\d{2}\s*(pro|plus|mini)|^\s*x[srm]/.test(s);
+  if (!looksIphone) return null;
+  if (/air/.test(s)) return 169; // iPhone Air: تحت عيلة 17 مباشرة
+  let gen = 0;
+  let m = s.match(/(?:iphone|ip)\s?(\d{1,2})/) || s.match(/^\s*(\d{2})\b/);
+  if (m) gen = parseInt(m[1], 10);
+  else if (/x\s?s?\s?max|xmax/.test(s)) gen = 10.3;
+  else if (/xs/.test(s)) gen = 10.2;
+  else if (/xr/.test(s)) gen = 10.1;
+  else if (/^\s*x\b|^\s*ip\s?x\b/.test(s)) gen = 10;
+  else return null;
+  let tier = 0;
+  if (/pro\s*max|promax/.test(s)) tier = 3;
+  else if (/pro/.test(s)) tier = 2;
+  else if (/plus|\+/.test(s) || /\bp\b/.test(s)) tier = 1;
+  else if (/mini/.test(s)) tier = -1;
+  return gen * 10 + tier;
+};
+
 const OTHER_ACCOUNTS = ["بيكا", "الهواري"];
 const OTHER_ACCOUNT_LABELS = {
   "بيكا": { due: "مستحق لبيكا", cost: "بتكلفة بيكا" },
@@ -109,7 +182,7 @@ const fetchCatalogSnapshotREST = async () => {
       return toItems(JSON.parse(fields.specs || "[]"));
     }
   } catch (_) {}
-  const res2 = await fetch("/catalog-fallback.json");
+  const res2 = await fetch(new URL("catalog-fallback.json", document.baseURI).href);
   if (!res2.ok) throw new Error("static catalog " + res2.status);
   const data2 = await res2.json();
   const list = toItems(Array.isArray(data2.items) ? data2.items : []);
@@ -956,7 +1029,15 @@ export default function App() {
       return isAvailable && matchesType && matchesSearch;
     });
 
-    const sorted = [...list].sort((a, b) => (Number(b.expectedSellPrice) || 0) - (Number(a.expectedSellPrice) || 0));
+    // الآيفونات بالموديل (الأحدث أولاً)، وباقي الأجهزة بالسعر زي ما كان
+    const sorted = [...list].sort((a, b) => {
+      const ka = iphoneSortKey(a.deviceName);
+      const kb = iphoneSortKey(b.deviceName);
+      if (ka !== null && kb !== null && ka !== kb) return kb - ka;
+      if (ka !== null && kb === null) return -1;
+      if (ka === null && kb !== null) return 1;
+      return (Number(b.expectedSellPrice) || 0) - (Number(a.expectedSellPrice) || 0);
+    });
     if (!focusedDeviceId) return sorted;
     return [...sorted].sort((a, b) => (a.id === focusedDeviceId ? -1 : b.id === focusedDeviceId ? 1 : 0));
   }, [devices, searchTerm, typeFilter, focusedDeviceId]);
@@ -1287,6 +1368,8 @@ export default function App() {
               {customerDevices.map((item) => {
                 const displayPrice = Number(item.expectedSellPrice) || 0;
                 const isFocused = item.id === focusedDeviceId;
+                const deviceColor = getDeviceColor(item);
+                const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
                 const waText = encodeURIComponent(
                   `مرحباً ${SHOP_INFO.name}، كنت أستفسر عن جهاز: ${item.deviceName}${item.specs ? ` (${item.specs})` : ""}${displayPrice > 0 ? ` بسعر ${displayPrice.toLocaleString()} ج.م` : " وعايز أعرف السعر"}`
                 );
@@ -1308,7 +1391,17 @@ export default function App() {
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> متاح
                         </span>
                       </div>
-                      <h3 className="text-xl font-extrabold text-white leading-snug">{item.deviceName}</h3>
+                      <h3 className="text-xl font-extrabold text-white leading-snug flex items-center gap-2">
+                        <span>{deviceDisplayName}</span>
+                        {deviceColor && (
+                          <span
+                            className="inline-block w-5 h-5 rounded-full border-2 border-white/40 shadow-md flex-shrink-0"
+                            style={{ backgroundColor: deviceColor.hex }}
+                            title={`اللون: ${deviceColor.label}`}
+                            aria-label={`اللون: ${deviceColor.label}`}
+                          />
+                        )}
+                      </h3>
                       <p className="text-sm text-slate-400 leading-relaxed min-h-[2.5rem]">
                         {item.specs || "متوفر بالفرع"}
                       </p>
