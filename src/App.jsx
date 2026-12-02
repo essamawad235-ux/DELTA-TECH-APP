@@ -126,10 +126,11 @@ const iphoneSortKey = (name) => {
   return gen * 10 + tier;
 };
 
-const OTHER_ACCOUNTS = ["بيكا", "الهواري"];
+const OTHER_ACCOUNTS = ["بيكا", "الهواري", "تك لاين"];
 const OTHER_ACCOUNT_LABELS = {
   "بيكا": { due: "مستحق لبيكا", cost: "بتكلفة بيكا" },
   "الهواري": { due: "مستحق للهواري", cost: "بتكلفة الهواري" },
+  "تك لاين": { due: "مستحق لتك لاين", cost: "بتكلفة تك لاين" },
 };
 const isOtherAccount = (d) => d && OTHER_ACCOUNTS.includes(d.clientOrSupplier);
 const DEVICE_TYPES = ["موبايل", "تابلت", "ساعة", "بلايستيشن", "لابتوب", "أخرى"];
@@ -2233,6 +2234,7 @@ export default function App() {
                     <option value="عبدو">المحل (رأس المال)</option>
                     <option value="بيكا">حساب بيكا (منفصل)</option>
                     <option value="الهواري">حساب الهواري (منفصل)</option>
+                    <option value="تك لاين">حساب تك لاين Tech line (منفصل)</option>
                   </select>
                 </div>
               )}
@@ -2360,6 +2362,7 @@ export default function App() {
     </div>
   );
     }
+
 
 
 
