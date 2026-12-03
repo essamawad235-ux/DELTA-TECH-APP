@@ -70,7 +70,7 @@ const DEVICE_COLORS = [
   { hex: "#38bdf8", label: "سماوي", keys: ["سماوي", "sierra", "pacific", "sky blue", "light blue"] },
   { hex: "#2563eb", label: "أزرق", keys: ["أزرق", "ازرق", "blue", "alpine"] },
   { hex: "#16a34a", label: "أخضر", keys: ["أخضر", "اخضر", "green"] },
-  { hex: "#6E1F30", label: "عنابي", keys: ["burgundy", "عنابي"] },
+  { hex: "#5A1A2B", label: "عنابي", keys: ["burgundy", "عنابي", "عنابى", "برجاندي", "برجندي", "بورجندي", "بوردو", "bordeaux", "wine", "maroon", "نبيتي"] },
   { hex: "#dc2626", label: "أحمر", keys: ["أحمر", "احمر", "red"] },
   { hex: "#7c3aed", label: "بنفسجي", keys: ["بنفسجي", "أرجواني", "ارجواني", "purple"] },
   { hex: "#ec4899", label: "وردي", keys: ["وردي", "روز", "pink", "rose"] },
