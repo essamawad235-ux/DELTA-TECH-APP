@@ -14,6 +14,10 @@ import {
   addDoc,
   doc,
   onSnapshot,
+  getDoc,
+  query,
+  orderBy,
+  limit,
   serverTimestamp,
   writeBatch,
   setDoc,
@@ -545,56 +549,36 @@ export default function App() {
   }, [user]);
 
   // نسخة عامة للزوار: الأجهزة المتاحة فقط وبحقول العرض فقط (بدون أسعار شراء أو سيريال أو أسماء موردين)
+  // قراءة واحدة فقط لمستند الكتالوج المجمع (بدل متابعة ~120 مستند) لتوفير حصة القراءة اليومية
   const [publicCatalogDocs, setPublicCatalogDocs] = useState(null);
   useEffect(() => {
     if (!user) {
       setPublicCatalogDocs(null);
       return;
     }
-    const unsub = onSnapshot(
-      collection(db, "artifacts", appId, "public", "data", "public_catalog"),
-      (snap) => {
+    let cancelled = false;
+    getDoc(doc(db, "artifacts", appId, "public", "data", "public_catalog", SNAPSHOT_DOC_ID))
+      .then((snap) => {
+        if (cancelled) return;
         const m = {};
-        snap.docs.forEach((d) => {
-          m[d.id] = d.data();
-        });
+        if (snap.exists()) m[SNAPSHOT_DOC_ID] = snap.data();
         setPublicCatalogDocs(m);
-      },
-      (err) => console.error("public_catalog error:", err)
-    );
-    return () => unsub();
+      })
+      .catch((err) => {
+        console.error("public_catalog snapshot read error:", err);
+        // لو القراءة فشلت (حصة مستنفدة) منكتبش فوق الكتالوج
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   useEffect(() => {
     if (!user || dataLoading || publicCatalogDocs === null) return;
-    const PUBLIC_FIELDS = PUBLIC_CATALOG_FIELDS;
-    const desired = {};
-    devices.forEach((d) => {
-      if (d.status !== "متاح") return;
-      const o = {};
-      PUBLIC_FIELDS.forEach((k) => {
-        o[k] = d[k] === undefined ? null : d[k];
-      });
-      desired[d.id] = { ...o, createdAt: d.createdAt || serverTimestamp() };
-    });
+    // حماية: قائمة فاضية معناها قراءة فاشلة، مش كتالوج فاضي
+    if (devices.length === 0) return;
     const batch = writeBatch(db);
     let ops = 0;
-    Object.keys(desired).forEach((id) => {
-      const cur = publicCatalogDocs[id];
-      const same =
-        cur && PUBLIC_FIELDS.every((k) => (cur[k] === undefined ? null : cur[k]) === desired[id][k]);
-      if (!same && ops < 400) {
-        batch.set(doc(db, "artifacts", appId, "public", "data", "public_catalog", id), desired[id]);
-        ops++;
-      }
-    });
-    Object.keys(publicCatalogDocs).forEach((id) => {
-      if (id === SNAPSHOT_DOC_ID) return;
-      if (!desired[id] && ops < 400) {
-        batch.delete(doc(db, "artifacts", appId, "public", "data", "public_catalog", id));
-        ops++;
-      }
-    });
     // تحديث مستند الكتالوج المجمع (قراءة واحدة للزائر بدل ~90)
     const snapItems = devices
       .filter((d) => d.status === "متاح")
@@ -628,7 +612,11 @@ export default function App() {
       );
       ops++;
     }
-    if (ops > 0) batch.commit().catch((err) => console.error("public_catalog sync error:", err));
+    if (ops > 0) {
+      // نحدّث النسخة المحلية فوراً عشان ما نكتبش نفس المستند تاني
+      setPublicCatalogDocs((prev) => ({ ...(prev || {}), [SNAPSHOT_DOC_ID]: { ...(prev?.[SNAPSHOT_DOC_ID] || {}), specs: snapJson } }));
+      batch.commit().catch((err) => console.error("public_catalog sync error:", err));
+    }
   }, [user, devices, dataLoading, publicCatalogDocs]);
 
   // جلب رأس المال وسجل الرقابة للمدير
@@ -648,7 +636,11 @@ export default function App() {
       () => {}
     );
 
-    const auditRef = collection(db, "artifacts", appId, "public", "data", "audit_logs");
+    const auditRef = query(
+      collection(db, "artifacts", appId, "public", "data", "audit_logs"),
+      orderBy("createdAt", "desc"),
+      limit(150)
+    );
     const unsubscribeAudit = onSnapshot(
       auditRef,
       (snapshot) => {
@@ -2460,6 +2452,7 @@ export default function App() {
     </div>
   );
     }
+
 
 
 
