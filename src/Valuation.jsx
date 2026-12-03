@@ -35,6 +35,9 @@ function ValuationForm() {
 
   const send = async (e) => {
     e.preventDefault();
+    const rawBat = String(f.battery || '').trim();
+    if (!/^\d{1,3}$/.test(rawBat)) { setRes({ status: 'invalid_battery' }); return; }
+    if (Number(rawBat) < 50) { setRes({ status: 'inspection' }); return; }
     setBusy(true);
     try {
       const r = await fetch('/api/valuate', {
@@ -50,7 +53,7 @@ function ValuationForm() {
     setBusy(false);
   };
 
-  const batteryNum = Math.min(100, Math.max(50, Math.round(Number(f.battery) || 50)));
+  const batteryNum = Math.min(100, Math.max(50, Math.round(Number(f.battery) || 0)));
   const spec = f.model + ' ' + f.storage + 'GB، ' + (f.tax === 'exempt' ? 'معفي من الضريبة' : f.tax === 'taxed' ? 'عليه ضريبة' : 'الضريبة مش معروفة') + '، بطارية ' + batteryNum + '%' +
     (f.back ? '، ظهر متغيّر' : '') + (f.screen ? '، شاشة متغيّرة' : '') + (f.noBox ? '، بدون علبة' : '') + (f.defect ? '، فيه عيب' : '');
   const quote = res && res.status === 'ok' ? 'سعر شراء تقريبي من المحل ' + fmt(res.low) + ' إلى ' + fmt(res.high) + ' ج.م (تجربة محدودة، السعر النهائي بعد الفحص)' : 'محتاج فحص للتقييم';
@@ -99,6 +102,11 @@ function ValuationForm() {
           <div className="text-sm text-slate-400 mt-1">ده سعر شراء تقريبي من المحل، مش سعر بيعه. السعر النهائي بعد الفحص في الفرع.</div>
         </div>
       )}
+      {res && res.status === 'invalid_battery' && (
+        <div className="mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">
+          اكتب نسبة البطارية الحقيقية زي ما هي ظاهرة في إعدادات الجهاز (من 50 لـ 100) عشان تقدر تاخد تقييم.
+        </div>
+      )}
       {res && res.status === 'inspection' && (
         <div className="mt-4 p-4 rounded-xl bg-slate-800 text-slate-200 text-sm">
           مش هقدر أحدد سعر دقيق للجهاز ده من هنا. ابعتلنا التفاصيل وهنقيّمه بالفحص.
@@ -117,7 +125,7 @@ function ValuationForm() {
       {res && res.status === 'error' && (
         <div className="mt-4 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">راجع البيانات وجرّب تاني.</div>
       )}
-      {res && res.status !== 'error' && (
+      {res && res.status !== 'error' && res.status !== 'invalid_battery' && (
         <p className="mt-4">
           <a className={btn} href={waAhmed(msg)} target="_blank" rel="noreferrer">بيع أو بدّل على واتساب</a>
         </p>
