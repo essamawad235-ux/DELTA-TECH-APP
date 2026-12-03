@@ -1,12 +1,19 @@
 // Server-side iPhone buy-price estimate. The rule table never leaves the server.
-// Pilot bands come from env VALUATION_PILOT (JSON). If missing or invalid, the endpoint answers "disabled".
-const { normModel, normStorage } = require('./_hawary');
+// Pilot bands come from env VALUATION_PILOT (JSON). When no band matches, ranges are
+// derived from the live supplier used-list (hawarylist.com) at a conservative buy factor.
+const { normModel, normStorage, load } = require('./_hawary');
 
 const MODELS = new Set();
 ['11', '12', '13', '14', '15', '16', '17', '18'].forEach((n) => ['', ' plus', ' pro', ' pro max', ' mini'].forEach((s) => MODELS.add(n + s)));
 MODELS.add('air');
 const STORAGES = new Set([64, 128, 256, 512, 1024]);
 const hits = new Map();
+
+// Buy-from-customer factor vs the supplier used price, calibrated against the
+// approved pilots (iPhone 13 128: supplier 29,000 -> approved buy 20,000-21,000).
+const BUY_LOW = 0.66;
+const BUY_HIGH = 0.72;
+const BAT_STEP = 0.0075; // per battery point vs the reference unit
 
 function limited(ip) {
   const now = Date.now();
@@ -28,6 +35,30 @@ function parseBands() {
   } catch (e) {
     return null;
   }
+}
+
+const median = (arr) => arr[Math.floor((arr.length - 1) / 2)];
+const r500 = (n) => Math.round(n / 500) * 500;
+
+// Derive a buy range from the supplier's in-stock used units for the same model/storage.
+// Prefers units with the customer's tax status; battery-adjusts around the reference unit.
+async function deriveRange(q) {
+  const data = await load();
+  if (!data) return null;
+  let units = data.units.filter((u) => u.condition === 'used' && u.inStock && !u.modified &&
+    u.model === q.model && u.storage === q.storage && Number.isFinite(u.price) && u.price > 0);
+  if (!units.length) return null;
+  const sameTax = units.filter((u) => u.tax === q.tax);
+  if (sameTax.length) units = sameTax;
+  const price = median(units.map((u) => u.price).sort((a, b) => a - b));
+  const bats = units.filter((u) => Number.isFinite(u.battery)).map((u) => u.battery).sort((a, b) => a - b);
+  const refBat = bats.length ? median(bats) : 90;
+  const delta = Math.max(-15, Math.min(5, q.battery - refBat));
+  const adj = price * (1 + BAT_STEP * delta);
+  const low = r500(adj * BUY_LOW);
+  const high = r500(adj * BUY_HIGH);
+  if (!(low > 0) || high < low) return null;
+  return { low, high };
 }
 
 module.exports = async (req, res) => {
@@ -53,21 +84,25 @@ module.exports = async (req, res) => {
     return res.status(400).json({ status: 'error', message: 'invalid' });
   }
 
-  const bands = parseBands();
-  if (!bands) return res.status(200).json({ status: 'disabled' });
   if (q.defect) return res.status(200).json({ status: 'inspection', reason: 'defect' });
   if (q.screen) return res.status(200).json({ status: 'inspection', reason: 'screen' });
   if (q.back) return res.status(200).json({ status: 'inspection', reason: 'back' });
   if (q.noBox) return res.status(200).json({ status: 'inspection', reason: 'box' });
   if (q.tax === 'unknown') return res.status(200).json({ status: 'inspection', reason: 'tax' });
-  const hit = bands.find((x) => normModel(x.model) === q.model && x.storage === q.storage && x.tax === q.tax &&
-    q.battery >= x.minBattery && q.battery <= x.maxBattery);
-  if (!hit) return res.status(200).json({ status: 'inspection', reason: 'nomatch' });
-  return res.status(200).json({ status: 'ok', low: hit.low, high: hit.high, pilot: true });
+
+  const bands = parseBands();
+  if (bands) {
+    const hit = bands.find((x) => normModel(x.model) === q.model && x.storage === q.storage && x.tax === q.tax &&
+      q.battery >= x.minBattery && q.battery <= x.maxBattery);
+    if (hit) return res.status(200).json({ status: 'ok', low: hit.low, high: hit.high, pilot: true });
+  }
+  try {
+    const derived = await deriveRange(q);
+    if (derived) return res.status(200).json({ status: 'ok', low: derived.low, high: derived.high, derived: true });
+  } catch (e) { /* fall through to inspection */ }
+  return res.status(200).json({ status: 'inspection', reason: 'nomatch' });
 };
 
 function safeJson(s) {
   try { return JSON.parse(s); } catch (e) { return null; }
 }
-
-// pilot bands v1 (iPhone 13 128GB only)
