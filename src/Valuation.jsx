@@ -28,7 +28,7 @@ function Check({ checked, onChange, children }) {
 }
 
 function ValuationForm() {
-  const [f, setF] = useState({ model: 'iPhone 13', storage: 128, tax: 'exempt', battery: 85, back: false, screen: false, noBox: false, defect: false, notes: '' });
+  const [f, setF] = useState({ model: 'iPhone 13', storage: 128, tax: 'exempt', battery: '85', back: false, screen: false, noBox: false, defect: false, notes: '' });
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k, v) => { setF({ ...f, [k]: v }); setRes(null); };
@@ -40,7 +40,7 @@ function ValuationForm() {
       const r = await fetch('/api/valuate', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model: f.model, storage: f.storage, tax: f.tax, battery: f.battery, backReplaced: f.back,
+        body: JSON.stringify({ model: f.model, storage: f.storage, tax: f.tax, battery: batteryNum, backReplaced: f.back,
           screenReplaced: f.screen, noBox: f.noBox, otherDefect: f.defect, demo: DEMO_UI }),
       });
       setRes(await r.json());
@@ -50,7 +50,8 @@ function ValuationForm() {
     setBusy(false);
   };
 
-  const spec = f.model + ' ' + f.storage + 'GB، ' + (f.tax === 'exempt' ? 'معفي من الضريبة' : f.tax === 'taxed' ? 'عليه ضريبة' : 'الضريبة مش معروفة') + '، بطارية ' + f.battery + '%' +
+  const batteryNum = Math.min(100, Math.max(50, Math.round(Number(f.battery) || 50)));
+  const spec = f.model + ' ' + f.storage + 'GB، ' + (f.tax === 'exempt' ? 'معفي من الضريبة' : f.tax === 'taxed' ? 'عليه ضريبة' : 'الضريبة مش معروفة') + '، بطارية ' + batteryNum + '%' +
     (f.back ? '، ظهر متغيّر' : '') + (f.screen ? '، شاشة متغيّرة' : '') + (f.noBox ? '، بدون علبة' : '') + (f.defect ? '، فيه عيب' : '');
   const quote = res && res.status === 'ok' ? 'سعر شراء تقريبي من المحل ' + fmt(res.low) + ' إلى ' + fmt(res.high) + ' ج.م (تجربة محدودة، السعر النهائي بعد الفحص)' : 'محتاج فحص للتقييم';
   const notesClean = String(f.notes || '').replace(/\s+/g, ' ').trim().slice(0, 500);
@@ -77,8 +78,8 @@ function ValuationForm() {
           <option value="unknown">مش عارف</option>
         </select>
         <label className={lbl}>نسبة البطارية (٥٠ إلى ١٠٠)</label>
-        <input className={input} type="number" min="50" max="100" inputMode="numeric" value={f.battery}
-          onChange={(e) => set('battery', Math.min(100, Math.max(0, Number(e.target.value) || 0)))} />
+        <input className={input} type="text" inputMode="numeric" pattern="[0-9]*" placeholder="85" value={f.battery}
+          onChange={(e) => set('battery', e.target.value.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '').slice(0, 3))} />
         <Check checked={f.back} onChange={(v) => set('back', v)}>الظهر متغيّر</Check>
         <Check checked={f.screen} onChange={(v) => set('screen', v)}>الشاشة متغيّرة</Check>
         <Check checked={f.noBox} onChange={(v) => set('noBox', v)}>من غير علبة</Check>
@@ -173,4 +174,3 @@ export default function Valuation() {
     </div>
   );
 }
-
