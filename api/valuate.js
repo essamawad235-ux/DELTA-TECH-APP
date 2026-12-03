@@ -48,8 +48,9 @@ async function deriveRange(q) {
   let units = data.units.filter((u) => u.condition === 'used' && u.inStock && !u.modified &&
     u.model === q.model && u.storage === q.storage && Number.isFinite(u.price) && u.price > 0);
   if (!units.length) return null;
-  const sameTax = units.filter((u) => u.tax === q.tax);
-  if (sameTax.length) units = sameTax;
+  // same tax status required: never price across tax statuses
+  units = units.filter((u) => u.tax === q.tax);
+  if (!units.length) return null;
   const price = median(units.map((u) => u.price).sort((a, b) => a - b));
   const bats = units.filter((u) => Number.isFinite(u.battery)).map((u) => u.battery).sort((a, b) => a - b);
   const refBat = bats.length ? median(bats) : 90;
