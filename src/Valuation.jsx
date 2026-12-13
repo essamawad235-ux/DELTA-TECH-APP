@@ -68,15 +68,16 @@ function ValuationForm() {
       data = { status: 'inspection' };
     }
     setRes(data);
-    if (data && data.status === 'ok') {
-      // الطلب بيوصل للفريق فوراً وبيتخزن لو التخزين متفعّل على السيرفر
+    {
+      // بنسجّل الطلب حتى لو مفيش تقييم رقمي — رقم العميل هو اللي بيهم الفريق
+      const ok = data && data.status === 'ok';
       try {
         const lr = await fetch('/api/lead', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             name, phone: normalizePhone(phone), model: f.model, storage: f.storage,
-            condition: spec, estimateLow: data.low, estimateHigh: data.high,
+            condition: spec, estimateLow: ok ? data.low : 0, estimateHigh: ok ? data.high : 0,
             notes: f.notes, hp, page: window.location.pathname,
           }),
         });
