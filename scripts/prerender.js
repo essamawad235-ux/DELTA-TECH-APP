@@ -13,17 +13,7 @@ const ROOT = path.join(__dirname, '..');
 const BUILD = path.join(ROOT, 'build');
 const SITE = (process.env.SITE_URL || 'https://delta-tech-app.vercel.app').replace(/\/$/, '');
 
-const SHOP = {
-  name: 'DELTA TECHNOLOGY',
-  address: 'مول دايموند، الدور الأول علوي، الحصري، 6 أكتوبر',
-  phones: ['01111860871', '01121410749'],
-  whatsapp: '201111860871',
-  hours: null,
-  geo: { lat: 29.9756184, lng: 30.9449228 },
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Diamond+Mall&query_place_id=ChIJ0YpjTfhWWBQRC5rMZc5rKbc',
-  mapsDirections: 'https://www.google.com/maps/dir/?api=1&destination=29.9756184,30.9449228&destination_place_id=ChIJ0YpjTfhWWBQRC5rMZc5rKbc',
-  instagram: 'https://www.instagram.com/delta_tech_st0re_',
-};
+const SHOP = require('../src/shop.json');
 
 const esc = (s) =>
   String(s == null ? '' : s)
@@ -181,15 +171,16 @@ function shopJsonLd() {
     address: {
       '@type': 'PostalAddress',
       streetAddress: SHOP.address,
-      addressLocality: '6 أكتوبر',
-      addressRegion: 'الجيزة',
-      addressCountry: 'EG',
+      addressLocality: SHOP.city,
+      addressRegion: SHOP.region,
+      postalCode: SHOP.postalCode,
+      addressCountry: SHOP.country,
     },
     geo: { '@type': 'GeoCoordinates', latitude: SHOP.geo.lat, longitude: SHOP.geo.lng },
     sameAs: [SHOP.instagram],
     priceRange: 'EGP',
   };
-  if (SHOP.hours) data.openingHours = SHOP.hours;
+  if (SHOP.openingHours) data.openingHoursSpecification = SHOP.openingHours;
   return data;
 }
 
@@ -248,6 +239,7 @@ async function main() {
     <main>
       <h1>موبايلات جديدة ومستعملة بسعر واضح وفحص قدامك — ${esc(SHOP.name)}</h1>
       <p class="dt-meta">${esc(SHOP.address)}. الأجهزة المتاحة دلوقتي: ${items.length} جهاز. أكّد التوفر والسعر على واتساب قبل ما تيجي، والسعر النهائي بعد الفحص في الفرع.</p>
+      ${SHOP.hours ? `<p class="dt-meta"><strong style="color:#6ee7b7">مواعيد العمل:</strong> ${esc(SHOP.hours)}</p>` : ''}
       ${contactRow('عايز أعرف الأجهزة المتاحة عندكم')}
       <h2>الأجهزة المتاحة (${items.length})</h2>
       ${listHtml(items, slugs)}

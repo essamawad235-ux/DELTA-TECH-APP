@@ -1,0 +1,20 @@
+{
+  "name": "DELTA TECHNOLOGY",
+  "nameAr": "دلتا تكنولوجي",
+  "address": "مول دايموند، الدور الأول علوي، الحصري، 6 أكتوبر",
+  "street": "ميدان الحصري، مول دايموند",
+  "city": "6 أكتوبر",
+  "region": "الجيزة",
+  "country": "EG",
+  "postalCode": "3232030",
+  "phones": ["01111860871", "01121410749"],
+  "whatsapp": "201111860871",
+  "hours": "يومياً من 12:00 الظهر لـ 12:00 بالليل، والجمعة من 2:00 العصر لـ 12:00 بالليل",
+  "hoursShort": "12 الظهر – 12 بالليل (الجمعة من 2 العصر)",
+  "openingHours": ["Mo-Th 12:00-23:59", "Fr 14:00-23:59", "Sa-Su 12:00-23:59"],
+  "geo": { "lat": 29.9756184, "lng": 30.9449228 },
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Diamond+Mall&query_place_id=ChIJ0YpjTfhWWBQRC5rMZc5rKbc",
+  "mapsDirections": "https://www.google.com/maps/dir/?api=1&destination=29.9756184,30.9449228&destination_place_id=ChIJ0YpjTfhWWBQRC5rMZc5rKbc",
+  "instagram": "https://www.instagram.com/delta_tech_st0re_",
+  "siteUrl": "https://delta-tech-app.vercel.app"
+}

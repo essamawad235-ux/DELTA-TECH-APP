@@ -1347,6 +1347,17 @@ export default function App() {
           </div>
         </header>
 
+        {SHOP_INFO.hours && (
+          <div className="bg-emerald-400/[0.06] border-b border-emerald-300/15">
+            <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12px]">
+              <span className="text-emerald-200 font-semibold">مواعيد العمل: {SHOP_INFO.hours}</span>
+              <a href={SHOP_INFO.mapsDirections} target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:text-cyan-200 font-semibold">
+                الاتجاهات على الخريطة ←
+              </a>
+            </div>
+          </div>
+        )}
+
         <Hero />
         <main className="max-w-6xl mx-auto px-4 py-10 space-y-8">
           <div id="devices" style={{ scrollMarginTop: 90 }} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
