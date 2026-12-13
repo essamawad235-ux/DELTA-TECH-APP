@@ -41,6 +41,7 @@ function ValuationForm() {
   const [hp, setHp] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [leadSent, setLeadSent] = useState(false);
+  const [leadAccepted, setLeadAccepted] = useState(false);
   const set = (k, v) => { setF({ ...f, [k]: v }); setRes(null); setLeadSent(false); };
 
   const send = async (e) => {
@@ -70,7 +71,7 @@ function ValuationForm() {
     if (data && data.status === 'ok') {
       // الطلب بيوصل للفريق فوراً وبيتخزن لو التخزين متفعّل على السيرفر
       try {
-        await fetch('/api/lead', {
+        const lr = await fetch('/api/lead', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
@@ -79,8 +80,11 @@ function ValuationForm() {
             notes: f.notes, hp, page: window.location.pathname,
           }),
         });
-        setLeadSent(true);
+        const lj = await lr.json().catch(() => ({}));
+        setLeadAccepted(Boolean(lr.ok));
+        setLeadSent(Boolean(lr.ok && lj.stored));
       } catch (err) {
+        setLeadAccepted(false);
         setLeadSent(false);
       }
     }
@@ -159,6 +163,11 @@ function ValuationForm() {
           {leadSent && (
             <div className="mt-3 text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-3">
               وصلنا طلبك باسم {name.trim() ? name.trim() + ' و' : ''}رقم <span dir="ltr">{normalizePhone(phone)}</span>. التقييم ده <b>مبدئي</b> والسعر النهائي بعد فحص الجهاز في الفرع، وهنكلمك على نفس الرقم.
+            </div>
+          )}
+          {!leadSent && leadAccepted && (
+            <div className="mt-3 text-sm text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-xl p-3">
+              التقييم ده <b>مبدئي</b> والسعر النهائي بعد الفحص. عشان نستلم طلبك رسمياً ونكلمك، ابعتلنا التفاصيل على واتساب من الزرار اللي تحت.
             </div>
           )}
         </div>
