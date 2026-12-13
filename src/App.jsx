@@ -1339,7 +1339,7 @@ export default function App() {
                 onClick={() => setShowLoginModal(true)}
                 aria-label="دخول الموظفين / الإدارة"
                 title="دخول الموظفين / الإدارة"
-                className="text-slate-600 hover:text-cyan-300 p-2 rounded-xl transition"
+                className="text-slate-400 hover:text-cyan-300 p-2 rounded-xl transition"
               >
                 <IconLock className="w-4 h-4" />
               </button>
@@ -2431,8 +2431,8 @@ export default function App() {
             <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4">
               <div>
                 <h2 className="text-2xl font-extrabold tracking-wide text-slate-950">{SHOP_INFO.name}</h2>
-                <p className="text-xs text-slate-600 mt-1">{SHOP_INFO.address}</p>
-                <p className="text-xs text-slate-600 mt-0.5" dir="ltr">
+                <p className="text-xs text-slate-400 mt-1">{SHOP_INFO.address}</p>
+                <p className="text-xs text-slate-400 mt-0.5" dir="ltr">
                   {SHOP_INFO.phones.join("  •  ")}
                 </p>
               </div>
