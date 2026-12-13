@@ -141,7 +141,7 @@ function ValuationForm() {
 
         <label className={lbl} htmlFor="val-notes">ملاحظات عن الجهاز (اختياري)</label>
         <textarea id="val-notes" className={input} rows={3} maxLength={500} value={f.notes} placeholder="مثلاً: حالته، أي عيوب أو إصلاحات، الإكسسوارات، والسعر اللي ناوي عليه" onChange={(e) => set('notes', e.target.value)} />
-        <div className="text-xs text-slate-500 mt-1">{String(f.notes || '').length} / 500</div>
+        <div className="text-xs text-slate-400 mt-1">{String(f.notes || '').length} / 500</div>
 
         {/* فخ السبام: مخفي عن الناس، لازم يفضل فاضي */}
         <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
@@ -150,7 +150,7 @@ function ValuationForm() {
         </div>
 
         <button className={btn + ' mt-4'} type="submit" disabled={busy}>{busy ? 'بنحسب...' : 'احسب التقييم المبدئي'}</button>
-        <p className="text-xs text-slate-500 mt-2">بالضغط على الزرار بتوافق إننا نكلمك على الرقم ده بخصوص جهازك. الرقم مش بيظهر لأي حد تاني.</p>
+        <p className="text-xs text-slate-400 mt-2">بالضغط على الزرار بتوافق إننا نكلمك على الرقم ده بخصوص جهازك. الرقم مش بيظهر لأي حد تاني.</p>
       </form>
 
       {res && res.status === 'ok' && (
@@ -232,7 +232,7 @@ function NewCatalog() {
               {i.available ? (
                 <a href={wa('عايز أسأل عن ' + t + ' بسعر ' + fmt(i.price) + ' ج.م، وعايز أتأكد من التوفر')} target="_blank" rel="noreferrer"
                   className="text-xs text-emerald-400 font-semibold">اطلب على واتساب</a>
-              ) : <span className="text-xs text-slate-500">غير متاح حاليا</span>}
+              ) : <span className="text-xs text-slate-400">غير متاح حاليا</span>}
             </div>
           </div>
         );

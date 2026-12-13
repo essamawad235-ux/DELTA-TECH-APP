@@ -330,6 +330,27 @@ async function main() {
     pages += 1;
   });
 
+  // ---------- صفحة 404 ----------
+  const notFoundBody = `${topBar()}
+    <main>
+      <h1>الصفحة اللي بتدور عليها مش موجودة</h1>
+      <p class="dt-meta">يمكن الجهاز اتباع أو الرابط قديم. دي الأجهزة المتاحة دلوقتي في ${esc(SHOP.name)}.</p>
+      ${contactRow('عايز أعرف الأجهزة المتاحة عندكم')}
+      <h2>الأجهزة المتاحة (${items.length})</h2>
+      ${listHtml(items, slugs)}
+      ${footer()}
+    </main>`;
+  const notFoundHtml = pageHtml(template, {
+    title: `الصفحة مش موجودة | ${SHOP.name}`,
+    description: `الصفحة اللي بتدور عليها مش موجودة. شوف الأجهزة المتاحة في ${SHOP.name}، ${SHOP.address}.`,
+    canonical: `${SITE}/`,
+    ogImage: ogDefault,
+    ogType: 'website',
+    jsonLd: null,
+    body: notFoundBody,
+  }).replace(/<meta name="robots" content="[^"]*"\s*\/?>/, '<meta name="robots" content="noindex,follow">');
+  fs.writeFileSync(path.join(BUILD, '404.html'), notFoundHtml);
+
   // ---------- sitemap ----------
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
@@ -348,7 +369,7 @@ ${urls
 `;
   fs.writeFileSync(path.join(BUILD, 'sitemap.xml'), sitemap);
 
-  console.log(`[prerender] home + ${pages} device pages, sitemap with ${urls.length} urls`);
+  console.log(`[prerender] home + ${pages} device pages + 404, sitemap with ${urls.length} urls`);
 }
 
 main().catch((e) => {

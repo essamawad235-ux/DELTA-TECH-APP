@@ -1399,7 +1399,7 @@ export default function App() {
           {/* البحث وفلترة النوع للعملاء */}
           <div className="space-y-3">
             <div className="relative">
-              <span className="text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2">
+              <span className="text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2">
                 <IconSearch className="w-5 h-5" />
               </span>
               <input
@@ -1513,6 +1513,9 @@ export default function App() {
                         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> متاح
                         </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-200 bg-cyan-400/10 border border-cyan-300/20 px-2 py-0.5 rounded-full">
+                          بتفحصه قدامك
+                        </span>
                       </div>
                       <h3 className="text-xl font-extrabold text-white leading-snug flex items-center gap-2">
                         <span>{deviceDisplayName}</span>
@@ -1532,7 +1535,7 @@ export default function App() {
 
                     <div className="pt-4 border-t border-white/10 space-y-3">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[11px] text-slate-500">السعر</span>
+                        <span className="text-[11px] text-slate-400">السعر</span>
                         <span className="text-2xl font-extrabold text-white">
                           {displayPrice > 0 ? <>{displayPrice.toLocaleString()} <span className="text-sm font-bold text-slate-400">ج.م</span></> : "تواصل للسعر"}
                         </span>
@@ -1766,19 +1769,19 @@ export default function App() {
             <p className="text-2xl font-bold text-emerald-400">
               {stats.totalRevenue.toLocaleString()} ج.م
             </p>
-            <p className="text-xs text-slate-500 mt-1">قيمة الأجهزة المباعة فعلياً</p>
+            <p className="text-xs text-slate-400 mt-1">قيمة الأجهزة المباعة فعلياً</p>
           </div>
 
           <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
             <div className="text-xs text-slate-400 mb-1.5">عدد الأجهزة المباعة</div>
             <p className="text-2xl font-bold text-white">{stats.soldCount} جهاز</p>
-            <p className="text-xs text-slate-500 mt-1">من إجمالي {stats.totalDevices} مسجل</p>
+            <p className="text-xs text-slate-400 mt-1">من إجمالي {stats.totalDevices} مسجل</p>
           </div>
 
           <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
             <div className="text-xs text-slate-400 mb-1.5">عدد الأجهزة الحالية بالمخزن</div>
             <p className="text-2xl font-bold text-cyan-400">{stats.availableCount} جهاز</p>
-            <p className="text-xs text-slate-500 mt-1">متاح للبيع</p>
+            <p className="text-xs text-slate-400 mt-1">متاح للبيع</p>
           </div>
         </div>
 
@@ -1860,7 +1863,7 @@ export default function App() {
                   <div className="text-lg font-bold text-purple-300">
                     {stats.remainingCapitalCash.toLocaleString()} <span className="text-xs font-normal">ج.م</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
+                  <div className="text-[10px] text-slate-400 mt-0.5">
                     بالأرباح: {stats.totalCashInHand.toLocaleString()} ج.م
                   </div>
                 </div>
@@ -1874,13 +1877,13 @@ export default function App() {
             <div key={acc} className="bg-slate-900 border border-amber-500/30 p-5 rounded-2xl space-y-3">
               <div className="border-b border-slate-800 pb-2.5">
                 <h2 className="text-sm font-bold text-amber-300">حساب {acc} (منفصل عن رأس المال والأرباح)</h2>
-                <p className="text-[11px] text-slate-500 mt-1">أجهزة حساب {acc} مش داخلة في رأس المال ولا في توزيع 40/60.</p>
+                <p className="text-[11px] text-slate-400 mt-1">أجهزة حساب {acc} مش داخلة في رأس المال ولا في توزيع 40/60.</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-xl">
                   <div className="text-xs text-slate-400 mb-1">متاح</div>
                   <div className="text-lg font-bold text-white">{oa.availableCount} جهاز</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">{labels.cost}: {oa.stockCost.toLocaleString()} ج.م</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">{labels.cost}: {oa.stockCost.toLocaleString()} ج.م</div>
                 </div>
                 <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-xl">
                   <div className="text-xs text-slate-400 mb-1">اتباع</div>
@@ -1900,7 +1903,7 @@ export default function App() {
             })}
           </div>
         ) : (
-          <div className="bg-slate-900/50 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-center text-slate-500 text-sm gap-2">
+          <div className="bg-slate-900/50 border border-slate-800/80 p-4 rounded-2xl flex items-center justify-center text-slate-400 text-sm gap-2">
             <IconLock className="w-4 h-4" />
             <span>بيانات رأس المال وتوزيع الأرباح محجوبة لحساب المبيعات</span>
           </div>
@@ -1927,7 +1930,7 @@ export default function App() {
                 <tbody className="divide-y divide-slate-800/70">
                   {auditLogs.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-10 text-center text-slate-500">
+                      <td colSpan={5} className="py-10 text-center text-slate-400">
                         لا توجد حركات مسجلة في سجل الرقابة حتى الآن.
                       </td>
                     </tr>
@@ -1952,7 +1955,7 @@ export default function App() {
             <div className="space-y-3">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
-                  <span className="text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2">
+                  <span className="text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2">
                     <IconSearch className="w-5 h-5" />
                   </span>
                   <input
@@ -1982,7 +1985,7 @@ export default function App() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-500 ml-1">النوع:</span>
+                <span className="text-xs text-slate-400 ml-1">النوع:</span>
                 {["all", ...DEVICE_TYPES].map((type) => (
                   <button
                     key={type}
@@ -2023,7 +2026,7 @@ export default function App() {
                     <tbody className="divide-y divide-slate-800/70">
                       {filteredDevices.length === 0 ? (
                         <tr>
-                          <td colSpan={isAdmin ? 10 : 8} className="py-12 text-center text-slate-500">
+                          <td colSpan={isAdmin ? 10 : 8} className="py-12 text-center text-slate-400">
                             لا توجد أجهزة مطابقة حالياً.
                           </td>
                         </tr>
@@ -2032,7 +2035,7 @@ export default function App() {
                           const profit = (Number(item.sellPrice) || 0) - (Number(item.buyPrice) || 0);
                           return (
                             <tr key={item.id} className="hover:bg-slate-800/40 transition">
-                              <td className="py-3.5 px-3 text-center text-slate-500 font-mono text-xs">
+                              <td className="py-3.5 px-3 text-center text-slate-400 font-mono text-xs">
                                 {idx + 1}
                               </td>
                               <td className="py-3.5 px-4">
@@ -2046,7 +2049,7 @@ export default function App() {
                                   )}
                                 </div>
                                 {item.imei && (
-                                  <div className="text-[11px] font-mono text-slate-500">IMEI: {item.imei}</div>
+                                  <div className="text-[11px] font-mono text-slate-400">IMEI: {item.imei}</div>
                                 )}
                               </td>
                               {isAdmin && (
@@ -2074,7 +2077,7 @@ export default function App() {
                                       ? profit >= 0
                                         ? "text-emerald-400"
                                         : "text-red-400"
-                                      : "text-slate-500"
+                                      : "text-slate-400"
                                   }`}
                                 >
                                   {item.status === "مباع" ? `${profit.toLocaleString()} ج.م` : "—"}
@@ -2437,7 +2440,7 @@ export default function App() {
                 <span className="inline-block bg-slate-900 text-white text-xs font-bold px-3 py-1 rounded-lg">
                   فاتورة بيع
                 </span>
-                <p className="text-xs text-slate-500 mt-1.5">
+                <p className="text-xs text-slate-400 mt-1.5">
                   التاريخ: {new Date().toLocaleDateString("ar-EG")}
                 </p>
               </div>
@@ -2445,22 +2448,22 @@ export default function App() {
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-500">الجهاز:</span>
+                <span className="text-slate-400">الجهاز:</span>
                 <span className="font-bold text-slate-900">
                   {invoiceItem.deviceName} ({invoiceItem.deviceType || "موبايل"})
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">المواصفات:</span>
+                <span className="text-slate-400">المواصفات:</span>
                 <span className="font-medium text-slate-800">{invoiceItem.specs || "—"}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">السيريال / IMEI:</span>
+                <span className="text-slate-400">السيريال / IMEI:</span>
                 <span className="font-mono text-xs text-slate-800">{invoiceItem.imei || "—"}</span>
               </div>
               {invoiceItem.accessories && (
                 <div className="flex justify-between">
-                  <span className="text-slate-500">الملحقات:</span>
+                  <span className="text-slate-400">الملحقات:</span>
                   <span className="font-medium text-slate-800">{invoiceItem.accessories}</span>
                 </div>
               )}
