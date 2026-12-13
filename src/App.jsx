@@ -1,5 +1,7 @@
-import LOGO from './logo.js';
-import Hero, { Services } from './Hero.jsx';
+import Hero, { Services, SiteFooter } from './Hero.jsx';
+import { ContactBar } from './ContactBar.jsx';
+import SHOP_INFO from './shopInfo.mjs';
+import { deviceSlug } from './slug.mjs';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { initializeApp } from 'firebase/app';
 import {
@@ -50,11 +52,16 @@ const toPublicCatalogDoc = (d, createdAt) => {
 const ADMIN_EMAIL = "admin@delta.com";
 const DEFAULT_CAPITAL = 175000;
 
-const SHOP_INFO = {
-  name: "DELTA TECHNOLOGY",
-  address: "مول دايموند، الدور الأول علوي، الحصري، 6 أكتوبر",
-  phones: ["01111860871", "01121410749"],
-  whatsapp: "201111860871",
+// بيانات المحل (العنوان، التليفونات، واتساب، المواعيد، الخريطة) في src/shopInfo.mjs
+
+// رابط الجهاز الثابت /phones/<slug> — نفس الشكل اللي scripts/prerender.js بيولّده
+const slugFromPath = () => {
+  try {
+    const m = window.location.pathname.match(/^\/phones\/([^/]+)\/?$/);
+    return m ? decodeURIComponent(m[1]) : "";
+  } catch {
+    return "";
+  }
 };
 
 // ألوان الأجهزة: تظهر للزائر كدائرة ملوّنة بدل كلمة اللون في اسم الجهاز
@@ -365,7 +372,7 @@ export default function App() {
   const [copiedId, setCopiedId] = useState("");
   const fileInputRef = useRef(null);
 
-  // قراءة معرف الجهاز من الرابط لو العميل فاتح رابط جهاز محدد (?device=...)
+  // قراءة معرف الجهاز من الرابط لو العميل فاتح رابط جهاز محدد (?device=...) أو رابط ثابت (/phones/<slug>)
   const [focusedDeviceId, setFocusedDeviceId] = useState(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -374,6 +381,7 @@ export default function App() {
       return "";
     }
   });
+  const [pathSlug] = useState(slugFromPath);
 
   // تسجيل الدخول
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -1099,6 +1107,19 @@ export default function App() {
     return !found || found.status !== "متاح";
   }, [focusedDeviceId, devices, dataLoading]);
 
+  // الجهاز اللي الزائر واقف عليه (من ?device= أو من /phones/<slug>)
+  const focusedDevice = useMemo(
+    () => (focusedDeviceId ? devices.find((d) => d.id === focusedDeviceId) || null : null),
+    [focusedDeviceId, devices]
+  );
+
+  // رابط ثابت للجهاز: لو الزائر فتح /phones/<slug> نربطه بالجهاز بعد ما الداتا توصل
+  useEffect(() => {
+    if (!pathSlug || focusedDeviceId || !devices.length) return;
+    const match = devices.find((d) => deviceSlug(d) === pathSlug);
+    if (match) setFocusedDeviceId(match.id);
+  }, [pathSlug, focusedDeviceId, devices]);
+
   // الأجهزة للموظفين والإدارة
   const filteredDevices = useMemo(() => {
     return devices.filter((item) => {
@@ -1286,12 +1307,12 @@ export default function App() {
   // ==========================================
   if (!isStaff) {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden">
+      <div dir="rtl" className="min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden pb-20 sm:pb-0">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.14),transparent_60%)]" />
         <header className="bg-[#060a12]/80 border-b border-white/10 sm:sticky sm:top-0 z-30 backdrop-blur-xl">
           <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <img src={LOGO} alt={SHOP_INFO.name} width="40" height="40" className="w-10 h-10 rounded-xl ring-1 ring-white/15 object-cover" />
+              <img src="/img/logo.png" alt={SHOP_INFO.name} width="40" height="40" className="w-10 h-10 rounded-xl ring-1 ring-white/15 object-cover" />
               <div className="min-w-0">
                 <h1 className="text-base sm:text-lg font-extrabold tracking-[0.12em] text-white leading-tight">{SHOP_INFO.name}</h1>
                 <p className="text-[11px] text-slate-400 truncate">{SHOP_INFO.address}</p>
@@ -1462,7 +1483,7 @@ export default function App() {
                 const deviceColor = getDeviceColor(item);
                 const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
                 const waText = encodeURIComponent(
-                  `مرحباً ${SHOP_INFO.name}، كنت أستفسر عن جهاز: ${item.deviceName}${item.specs ? ` (${item.specs})` : ""}${displayPrice > 0 ? ` بسعر ${displayPrice.toLocaleString()} ج.م` : " وعايز أعرف السعر"}`
+                  `مرحباً ${SHOP_INFO.name}، كنت أستفسر عن جهاز: ${item.deviceName}${item.specs ? ` (${item.specs})` : ""}${displayPrice > 0 ? ` بسعر ${displayPrice.toLocaleString()} ج.م` : " وعايز أعرف السعر"}\n${SHOP_INFO.siteUrl}/phones/${deviceSlug(item)}`
                 );
                 return (
                   <div
@@ -1512,6 +1533,21 @@ export default function App() {
                         className="block text-center bg-white/[0.06] group-hover:bg-emerald-400 group-hover:text-slate-950 border border-white/10 group-hover:border-transparent text-white px-4 py-3 rounded-2xl text-sm font-bold transition"
                       >
                         اسأل على واتساب
+                      </a>
+                      <a
+                        href={`/phones/${deviceSlug(item)}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          try {
+                            window.history.pushState({}, "", `/phones/${deviceSlug(item)}`);
+                          } catch (_) {}
+                          setFocusedDeviceId(item.id);
+                          const t = document.getElementById("devices");
+                          if (t) t.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="block text-center text-xs text-cyan-300 hover:text-cyan-200 font-semibold pt-1"
+                      >
+                        تفاصيل الجهاز ورابط مشاركته
                       </a>
                     </div>
                   </div>
@@ -1594,6 +1630,9 @@ export default function App() {
             </div>
           </div>
         )}
+
+        <SiteFooter />
+        <ContactBar device={focusedDevice} />
       </div>
     );
   }

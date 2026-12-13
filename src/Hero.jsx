@@ -1,5 +1,7 @@
 import React from 'react';
-import HERO_IMG from './heroimg.js';
+import SHOP_INFO from './shopInfo.mjs';
+
+const HERO_IMG = '/img/hero-14pro.webp';
 
 const WA = '201111860871';
 const wa = (t) => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -64,7 +66,7 @@ export function Hero() {
           <div className="dt-up2 relative">
             <div aria-hidden="true" className="absolute -inset-6 bg-[radial-gradient(circle,rgba(52,211,153,0.18),transparent_65%)] blur-2xl" />
             <div className="relative rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-5 backdrop-blur">
-              <img src={HERO_IMG} alt="iPhone 14 Pro Max" className="w-full h-64 sm:h-72 rounded-2xl object-cover ring-1 ring-white/10" />
+              <img src={HERO_IMG} alt="iPhone 14 Pro Max" width="520" height="520" fetchpriority="high" decoding="async" className="w-full h-64 sm:h-72 rounded-2xl object-cover ring-1 ring-white/10" />
               <div className="pt-5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-amber-200 bg-amber-300/10 border border-amber-300/30 rounded-full px-3 py-1">لقطة الأسبوع</span>
@@ -120,19 +122,24 @@ export function Services() {
 }
 
 export function SiteFooter() {
-  const addr = 'مول دايموند، الدور الأول علوي، الحصري، 6 أكتوبر';
-  const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Diamond Mall Hosary 6th of October');
+  const addr = SHOP_INFO.address;
   return (
     <footer dir="rtl" className="border-t border-white/10 bg-[#04070d]">
-      <div className="max-w-7xl mx-auto px-4 py-8 grid gap-6 md:grid-cols-2 items-center">
+      <div className="max-w-7xl mx-auto px-4 py-8 grid gap-6 md:grid-cols-2 items-start">
         <div>
-          <div className="text-lg font-extrabold text-white">DELTA TECHNOLOGY</div>
+          <div className="text-lg font-extrabold text-white">{SHOP_INFO.name}</div>
           <div className="text-sm text-slate-400 mt-1">{addr}</div>
-          <a href={map} target="_blank" rel="noreferrer" className="inline-block mt-2 text-sm text-cyan-300 hover:text-cyan-200 font-semibold">افتح الموقع على الخريطة ←</a>
+          {SHOP_INFO.hours && (
+            <div className="text-sm text-emerald-300 mt-1">مواعيد العمل: {SHOP_INFO.hours}</div>
+          )}
+          <div className="flex flex-wrap gap-3 mt-3">
+            <a href={SHOP_INFO.mapsUrl} target="_blank" rel="noreferrer" className="text-sm text-cyan-300 hover:text-cyan-200 font-semibold">مكان المحل على الخريطة ←</a>
+            <a href={SHOP_INFO.mapsDirections} target="_blank" rel="noreferrer" className="text-sm text-cyan-300 hover:text-cyan-200 font-semibold">الاتجاهات ←</a>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2 md:justify-end">
-          <a href="tel:01111860871" className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl text-sm" dir="ltr">01111860871</a>
-          <a href="tel:01121410749" className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl text-sm" dir="ltr">01121410749</a>
+          <a href={`tel:${SHOP_INFO.phones[0]}`} className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl text-sm" dir="ltr">{SHOP_INFO.phones[0]}</a>
+          <a href={`tel:${SHOP_INFO.phones[1]}`} className="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl text-sm" dir="ltr">{SHOP_INFO.phones[1]}</a>
           <a href={wa('مرحباً، عايز أستفسر')} target="_blank" rel="noreferrer" className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-bold">كلمنا على واتساب</a>
         </div>
       </div>

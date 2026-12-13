@@ -9,8 +9,11 @@
     "react-scripts": "5.0.1"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build"
+    "css": "tailwindcss -i src/styles.css -o src/generated.css --minify",
+    "start": "npm run css && react-scripts start",
+    "prebuild": "npm run css",
+    "build": "CI=false react-scripts build",
+    "postbuild": "node scripts/prerender.js"
   },
   "browserslist": {
     "production": [
@@ -23,5 +26,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
   }
 }
