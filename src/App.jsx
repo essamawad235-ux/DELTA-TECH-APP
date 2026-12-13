@@ -1521,6 +1521,7 @@ export default function App() {
                         <span>{deviceDisplayName}</span>
                         {deviceColor && (
                           <span
+                            role="img"
                             className="inline-block w-5 h-5 rounded-full border-2 border-white/40 shadow-md flex-shrink-0"
                             style={{ backgroundColor: deviceColor.hex }}
                             title={`اللون: ${deviceColor.label}`}
