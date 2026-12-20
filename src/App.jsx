@@ -120,7 +120,7 @@ const iphoneSortKey = (name) => {
   else if (/x\s?s?\s?max|xmax/.test(s)) gen = 10.3;
   else if (/xs/.test(s)) gen = 10.2;
   else if (/xr/.test(s)) gen = 10.1;
-  else if (/^\s*x\b|^\s*ip\s?x\b/.test(s)) gen = 10;
+  else if (/iphone\s?x\b|ip\s?x\b|(^|\s)x\b/.test(s)) gen = 10;
   else return null;
   let tier = 0;
   if (/pro\s*max|promax/.test(s)) tier = 3;
