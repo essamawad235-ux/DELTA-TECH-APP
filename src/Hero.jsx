@@ -34,17 +34,18 @@ export function Hero() {
         @media (prefers-reduced-motion:reduce){.dt-up,.dt-up2,.dt-up3{animation:none}}
       `}</style>
       <div className="relative max-w-6xl mx-auto px-4 pt-10 pb-6 md:pt-16 space-y-12">
-        <div className="max-w-3xl mx-auto text-center space-y-6">
+        <div className="grid md:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
+          <div className="space-y-6">
             <div className="dt-up inline-flex items-center gap-2 text-xs font-semibold text-emerald-200 bg-emerald-400/10 border border-emerald-300/20 rounded-full px-3.5 py-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400" /> الحصري، 6 أكتوبر
             </div>
             <h1 className="dt-up text-4xl md:text-5xl font-extrabold text-white leading-[1.25]">
               موبايلات جديدة ومستعملة <span className="dt-grad">بسعر واضح</span> وفحص قدامك
             </h1>
-            <p className="dt-up2 text-slate-300 text-base md:text-lg leading-relaxed max-w-xl mx-auto">
+            <p className="dt-up2 text-slate-300 text-base md:text-lg leading-relaxed max-w-xl">
               شوف الأجهزة المتاحة، أو قيّم جهازك مبدئياً، والسعر النهائي بعد الفحص في الفرع.
             </p>
-            <div className="dt-up3 flex flex-wrap gap-3 justify-center">
+            <div className="dt-up3 flex flex-wrap gap-3">
               <button type="button" onClick={go('devices')} className="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-cyan-300 to-emerald-300 hover:brightness-110 text-slate-950 font-extrabold shadow-lg shadow-cyan-400/20 transition">
                 اشتري جهاز
               </button>
@@ -52,11 +53,30 @@ export function Hero() {
                 بيع أو بدّل جهازك
               </button>
             </div>
-            <div className="dt-up3 flex flex-wrap gap-2 pt-1 justify-center">
+            <div className="dt-up3 flex flex-wrap gap-2 pt-1">
               {CHIPS.map((c) => (
                 <span key={c} className="text-xs text-slate-300 bg-white/[0.04] border border-white/10 rounded-full px-3.5 py-1.5">✓ {c}</span>
               ))}
             </div>
+          </div>
+
+          <div className="dt-up2 relative">
+            <div aria-hidden="true" className="absolute -inset-6 bg-[radial-gradient(circle,rgba(52,211,153,0.18),transparent_65%)] blur-2xl" />
+            <div className="relative rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-5 backdrop-blur">
+              <img src="/iphone17-hero.jpg" alt="iPhone 17 أبيض 256GB" className="w-full h-64 sm:h-72 rounded-2xl object-cover ring-1 ring-white/10" />
+              <div className="pt-5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-amber-200 bg-amber-300/10 border border-amber-300/30 rounded-full px-3 py-1">لقطة الأسبوع</span>
+                  <span className="text-3xl font-extrabold text-white">52,000 <span className="text-sm font-bold text-slate-400">جنيه</span></span>
+                </div>
+                <div className="text-xl font-extrabold text-white">iPhone 17</div>
+                <div className="text-xs text-slate-400 leading-relaxed">256GB، أبيض، بطارية 92%، معفي من الضريبة، بالكرتونة</div>
+                <a href={wa('عايز أحجز iPhone 17 بسعر 52,000')} target="_blank" rel="noreferrer" className="block text-center mt-3 px-5 py-3 rounded-2xl bg-gradient-to-l from-emerald-400 to-emerald-500 hover:brightness-110 text-slate-950 font-extrabold transition">
+                  احجزه على واتساب
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="grid sm:grid-cols-3 gap-4">
