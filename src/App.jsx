@@ -379,13 +379,13 @@ const DeviceCard = ({ item, isFocused }) => {
 
   return (
     <div
-      className={`group relative rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 transition duration-200 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] flex items-stretch gap-2.5 hover:-translate-y-0.5 ${
+      className={`group relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 transition duration-200 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] flex items-stretch gap-2.5 hover:-translate-y-0.5 ${
         isFocused ? "border-cyan-300 ring-2 ring-cyan-400/30" : "border-white/10 hover:border-cyan-300/40"
       }`}
     >
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <h3 className="text-[15px] sm:text-base font-extrabold text-white leading-tight truncate">{deviceDisplayName}</h3>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <h3 className="min-w-0 flex-1 text-[15px] sm:text-base font-extrabold text-white leading-tight truncate">{deviceDisplayName}</h3>
           {deviceColor && (
             <span
               className="inline-block w-3.5 h-3.5 rounded-full border border-white/40 flex-shrink-0"
@@ -431,7 +431,7 @@ const DeviceCard = ({ item, isFocused }) => {
         </div>
       </div>
 
-      <div className="w-[102px] flex-shrink-0 flex flex-col items-stretch justify-between gap-1.5">
+      <div className="w-[100px] flex-shrink-0 min-w-0 flex flex-col items-stretch justify-between gap-1.5">
         <div className="text-center leading-none">
           {displayPrice > 0 ? (
             <span className="text-[15px] font-extrabold text-white whitespace-nowrap">
