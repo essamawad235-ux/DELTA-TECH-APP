@@ -11,6 +11,15 @@ const SERVICES = [
 ];
 
 const CHIPS = ['سعر واضح', 'فحص قدامك', 'تقييم مبدئي أونلاين'];
+const HOURS = 'يوميًا 12 ظهرًا – 12 منتصف الليل · الجمعة 2 ظهرًا – 12 منتصف الليل';
+function shopOpenNow() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+    const weekday = parts.find((x) => x.type === 'weekday')?.value;
+    const hour = Number(parts.find((x) => x.type === 'hour')?.value);
+    return hour >= (weekday === 'Fri' ? 14 : 12) && hour < 24;
+  } catch { return null; }
+}
 
 const STEPS = [
   { n: '1', t: 'اختار أو قيّم', d: 'شوف الأجهزة المتاحة، أو اعرف سعر جهازك مبدئياً.' },
@@ -37,7 +46,7 @@ export function Hero() {
         <div className="grid md:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
           <div className="space-y-6">
             <div className="dt-up inline-flex items-center gap-2 text-xs font-semibold text-emerald-200 bg-emerald-400/10 border border-emerald-300/20 rounded-full px-3.5 py-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" /> الحصري، 6 أكتوبر
+              <span className="w-2 h-2 rounded-full bg-emerald-400" /> الحصري، 6 أكتوبر · {shopOpenNow() ? 'مفتوح دلوقتي' : 'مواعيدنا من 12 ظهرًا'}
             </div>
             <h1 className="dt-up text-4xl md:text-5xl font-extrabold text-white leading-[1.25]">
               موبايلات جديدة ومستعملة <span className="dt-grad">بسعر واضح</span> وفحص قدامك
@@ -127,6 +136,7 @@ export function SiteFooter() {
         <div>
           <div className="text-lg font-extrabold text-white">DELTA TECHNOLOGY</div>
           <div className="text-sm text-slate-400 mt-1">{addr}</div>
+          <div className="text-sm text-emerald-300/90 mt-1 font-semibold">{shopOpenNow() ? 'مفتوح دلوقتي · ' : ''}{HOURS}</div>
           <a href={map} target="_blank" rel="noreferrer" className="inline-block mt-2 text-sm text-cyan-300 hover:text-cyan-200 font-semibold">افتح الموقع على الخريطة ←</a>
         </div>
         <div className="flex flex-wrap gap-2 md:justify-end">
