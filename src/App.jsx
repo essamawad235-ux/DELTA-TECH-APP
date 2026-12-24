@@ -385,7 +385,13 @@ const DeviceCard = ({ item, isFocused }) => {
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 min-w-0">
-          <h3 className="min-w-0 flex-1 text-[15px] sm:text-base font-extrabold text-white leading-tight truncate">{deviceDisplayName}</h3>
+          <h3
+            className="min-w-0 flex-1 text-[15px] sm:text-base font-extrabold text-white leading-tight break-words"
+            style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+            title={deviceDisplayName}
+          >
+            {deviceDisplayName}
+          </h3>
           {deviceColor && (
             <span
               className="inline-block w-3.5 h-3.5 rounded-full border border-white/40 flex-shrink-0"
