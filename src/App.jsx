@@ -221,7 +221,11 @@ const matchesSearchQuery = (haystack, query) => {
   const tokens = searchTokens(query);
   if (!tokens.length) return true;
   const hay = ` ${normalizeSearchText(haystack)} `;
+  const words = hay.trim().split(" ").filter(Boolean);
   return tokens.every((token) => {
+    if (/^\d+$/.test(token)) {
+      return words.some((w) => w === token || w === `${token}gb` || w === `${token}g` || w === `ip${token}` || w === `iphone${token}`);
+    }
     const alternatives = [token, ...(SEARCH_SYNONYMS[token] || [])].map(normalizeSearchText);
     return alternatives.some((alt) => alt && hay.includes(alt));
   });

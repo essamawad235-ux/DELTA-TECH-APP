@@ -146,7 +146,7 @@ const matchesNewSearch = (text, query) => {
   const q = normalizeSearchText(query).replace(/(^| )اي فون(?= |$)/g, '$1ايفون');
   if (!q) return true;
   const hay = ' ' + normalizeSearchText(text) + ' ';
-  return q.split(' ').filter(Boolean).every((token) => [token, ...(NEW_SYNONYMS[token] || [])].some((alt) => hay.includes(normalizeSearchText(alt))));
+  const words = hay.trim().split(' ').filter(Boolean); return q.split(' ').filter(Boolean).every((token) => /^\d+$/.test(token) ? words.some((w) => w === token || w === token + 'gb' || w === token + 'g' || w === 'ip' + token || w === 'iphone' + token) : [token, ...(NEW_SYNONYMS[token] || [])].some((alt) => hay.includes(normalizeSearchText(alt))));
 };
 const inBudget = (price, budget) => {
   const v = Number(price) || 0;
