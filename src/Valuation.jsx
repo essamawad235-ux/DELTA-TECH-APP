@@ -28,7 +28,7 @@ function Check({ checked, onChange, children }) {
 }
 
 function ValuationForm() {
-  const [f, setF] = useState({ model: 'iPhone 13', storage: 128, tax: 'exempt', battery: '85', back: false, screen: false, noBox: false, defect: false, notes: '' });
+  const [f, setF] = useState({ model: 'iPhone 13', storage: 128, tax: 'exempt', battery: '', back: false, screen: false, noBox: false, defect: false, notes: '' });
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k, v) => { setF({ ...f, [k]: v }); setRes(null); };
@@ -63,7 +63,7 @@ function ValuationForm() {
   return (
     <section id="valuation" style={{ scrollMarginTop: 150 }} className={card}>
       <h2 className="text-2xl font-extrabold text-white mb-1">اعرف سعر جهازك قبل ما تيجي</h2>
-      <p className="text-sm text-slate-400 mb-1">تقييم مبدئي لآيفون 13 و15 (128 جيجا) بحالة سليمة وبالعلبة. الرقم ده سعر شراء تقريبي من المحل للجهاز، مش سعر بيعه. باقي الأجهزة والحالات بتتقيّم بعد الفحص. السعر النهائي بعد الفحص في الفرع.</p>
+      <p className="text-sm text-slate-400 mb-1">تقييم مبدئي لموديلات آيفون من 11 لحد 18 وAir، حسب المساحة والضريبة والبطارية والحالة. الرقم ده سعر شراء تقريبي من المحل للجهاز، مش سعر بيعه. الأندرويد وباقي الحالات بتتقيّم على واتساب وبعد الفحص. السعر النهائي بعد الفحص في الفرع.</p>
       {DEMO_UI && <div className={note + ' mb-2 font-bold'}>نسخة تجريبية: أي رقم هنا مش عرض حقيقي ومش معتمد.</div>}
       <form onSubmit={send}>
         <label className={lbl}>الموديل</label>
@@ -81,7 +81,7 @@ function ValuationForm() {
           <option value="unknown">مش عارف</option>
         </select>
         <label className={lbl}>نسبة البطارية (٥٠ إلى ١٠٠)</label>
-        <input className={input} type="text" inputMode="numeric" pattern="[0-9]*" placeholder="85" value={f.battery}
+        <input className={input} type="text" inputMode="numeric" pattern="[0-9]*" placeholder="مثال: 85" value={f.battery}
           onChange={(e) => set('battery', e.target.value.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '').slice(0, 3))} />
         <Check checked={f.back} onChange={(v) => set('back', v)}>الظهر متغيّر</Check>
         <Check checked={f.screen} onChange={(v) => set('screen', v)}>الشاشة متغيّرة</Check>
@@ -90,15 +90,16 @@ function ValuationForm() {
         <label className={lbl}>ملاحظات عن الجهاز (اختياري)</label>
         <textarea className={input} rows={3} maxLength={500} value={f.notes} placeholder="مثلاً: حالته، أي عيوب أو إصلاحات، الإكسسوارات، والسعر اللي ناوي عليه" onChange={(e) => set('notes', e.target.value)} />
         <div className="text-xs text-slate-500 mt-1">{String(f.notes || '').length} / 500</div>
-        <button className={btn + ' mt-4'} type="submit" disabled={busy}>{busy ? '...' : 'احسب التقييم المبدئي'}</button>
+        <button className={btn + ' mt-4'} type="submit" disabled={busy}>{busy ? 'جاري حساب التقييم…' : 'احسب التقييم المبدئي'}</button>
       </form>
+      <p className="text-xs text-slate-400 mt-3">جهازك أندرويد أو موديل مش في القائمة؟ <a className="text-emerald-300 font-bold" href={waAhmed('عايز أبيع أو أبدّل جهازي، وده الموديل والحالة: ')} target="_blank" rel="noreferrer">ابعته على واتساب وهنقيّمه بعد الفحص</a>.</p>
 
       {res && res.status === 'ok' && (
         <div className="mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
           {res.demo && <div className={note + ' mb-3 font-bold'}>
             نسخة تجريبية: الأرقام دي مش عرض حقيقي.</div>}
           <div className="text-xl font-bold text-cyan-400">{fmt(res.low)} إلى {fmt(res.high)} ج.م</div>
-          <div className="text-sm text-slate-300 mt-2">{spec}، بالعلبة، من غير تغيير قطع ولا عيوب</div>
+          <div className="text-sm text-slate-300 mt-2">{spec}{f.noBox ? '' : '، بالعلبة'}{!f.back && !f.screen && !f.defect ? '، من غير تغيير قطع ولا عيوب معلنة' : ''}</div>
           <div className="text-sm text-slate-400 mt-1">ده سعر شراء تقريبي من المحل، مش سعر بيعه. السعر النهائي بعد الفحص في الفرع.</div>
         </div>
       )}
@@ -134,13 +135,53 @@ function ValuationForm() {
   );
 }
 
+
+const normalizeSearchText = (value) => String(value || '').toLowerCase()
+  .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+  .replace(/[،؛؟]/g, ' ').replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').replace(/\s+/g, ' ').trim();
+const NEW_SYNONYMS = { 'ايفون': ['iphone'], 'ابل': ['apple', 'iphone'], 'برو': ['pro'], 'ماكس': ['max'], 'بلس': ['plus'], 'اير': ['air'], 'معفي': ['معفي', 'exempt'], 'ضريبه': ['ضريبه', 'tax'] };
+const matchesNewSearch = (text, query) => {
+  const q = normalizeSearchText(query).replace(/(^| )اي فون(?= |$)/g, '$1ايفون');
+  if (!q) return true;
+  const hay = ' ' + normalizeSearchText(text) + ' ';
+  return q.split(' ').filter(Boolean).every((token) => [token, ...(NEW_SYNONYMS[token] || [])].some((alt) => hay.includes(normalizeSearchText(alt))));
+};
+const inBudget = (price, budget) => {
+  const v = Number(price) || 0;
+  if (!budget || budget === 'all') return true;
+  if (!v) return false;
+  if (budget === 'u10') return v <= 10000;
+  if (budget === '10-20') return v >= 10000 && v <= 20000;
+  if (budget === '20-40') return v >= 20000 && v <= 40000;
+  if (budget === '40+') return v >= 40000;
+  return true;
+};
+
 function NewCatalog() {
   const [d, setD] = useState(null);
+  const [filters, setFilters] = useState({ search: '', condition: 'all', budget: 'all', sort: 'recommended' });
   useEffect(() => {
     fetch('/api/catalog').then((r) => r.json()).then(setD).catch(() => setD({ status: 'unavailable', items: [] }));
   }, []);
+  useEffect(() => {
+    const onFilters = (e) => setFilters(e.detail || { search: '', condition: 'all', budget: 'all', sort: 'recommended' });
+    window.addEventListener('delta-catalog-filters', onFilters);
+    return () => window.removeEventListener('delta-catalog-filters', onFilters);
+  }, []);
   if (!d || d.status !== 'ok' || !d.items.length) return null;
-  const items = [...d.items].sort((a, b) => Number(b.available) - Number(a.available));
+  if (filters.condition === 'used') return null;
+  const visible = d.items.filter((i) => {
+    const taxText = i.tax === 'exempt' ? 'معفي exempt' : i.tax === 'taxed' ? 'عليه ضريبة tax' : '';
+    const text = [i.name, i.storage, i.color, taxText, i.esim ? 'esim e-sim' : '', ...(i.tags || [])].filter(Boolean).join(' ');
+    return matchesNewSearch(text, filters.search) && inBudget(i.price, filters.budget);
+  });
+  const items = [...visible].sort((a, b) => {
+    if (filters.sort === 'price-asc') return (Number(a.price) || 0) - (Number(b.price) || 0);
+    if (filters.sort === 'price-desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
+    return Number(b.available) - Number(a.available);
+  });
   return (
     <section id="new-iphone" style={{ scrollMarginTop: 150 }} className={card}>
       <h2 className="text-2xl font-extrabold text-white mb-3">آيفون جديد</h2>
@@ -148,6 +189,13 @@ function NewCatalog() {
         أكّد التوفر والسعر على واتساب.
         {d.updated ? <>{' آخر تحديث للقائمة: '}<span dir="ltr" style={{ whiteSpace: 'nowrap' }}>{d.updated}</span></> : null}
       </p>
+      <p className="text-xs text-slate-400 mb-1">{items.length} جهاز آيفون جديد مطابق للبحث والفلاتر الحالية.</p>
+      {items.length === 0 && (
+        <div className="py-8 text-center text-sm text-slate-400 space-y-3">
+          <p>لا توجد أجهزة آيفون جديدة مطابقة للبحث والفلاتر دي حالياً.</p>
+          <button type="button" onClick={() => window.dispatchEvent(new Event('delta-clear-filters'))} className="bg-white/10 border border-white/15 text-white font-bold px-5 py-2.5 rounded-xl">امسح البحث والفلاتر</button>
+        </div>
+      )}
       {items.map((i, k) => {
         const taxT = i.tax === 'exempt' ? 'معفي' : i.tax === 'taxed' ? 'عليه ضريبة' : null;
         const t = i.name + ' ' + i.storage + (taxT ? ' ' + taxT : '') + (i.esim ? ' e-SIM' : '') + (i.color ? ' ' + i.color : '');

@@ -56,6 +56,7 @@ const SHOP_INFO = {
   address: "مول دايموند، الدور الأول علوي، الحصري، 6 أكتوبر",
   phones: ["01111860871", "01121410749"],
   whatsapp: "201111860871",
+  hours: "يوميًا 12 ظهرًا – 12 منتصف الليل · الجمعة 2 ظهرًا – 12 منتصف الليل",
 };
 
 // ألوان الأجهزة: تظهر للزائر كدائرة ملوّنة بدل كلمة اللون في اسم الجهاز
@@ -152,6 +153,114 @@ const detectAndroidBrand = (name) => {
   const s = String(name);
   for (const b of ANDROID_BRANDS) if (b.re.test(s)) return b.id;
   return null;
+};
+
+
+// بحث العملاء: عربي وإنجليزي وأرقام عربية، مع مرادفات الماركات والأنواع
+const normalizeSearchText = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[إأآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/[،؛؟]/g, " ")
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const SEARCH_SYNONYMS = {
+  "ايفون": ["iphone", "ip"],
+  "اي": ["iphone", "ip"],
+  "فون": ["iphone", "ip"],
+  "ابل": ["apple", "iphone", "ip", "airpods", "watch"],
+  "سامسونج": ["samsung", "galaxy"],
+  "جالاكسي": ["galaxy", "samsung"],
+  "شاومي": ["xiaomi", "redmi", "poco"],
+  "ريدمي": ["redmi", "xiaomi"],
+  "بوكو": ["poco", "xiaomi"],
+  "اوبو": ["oppo"],
+  "ريلمي": ["realme"],
+  "هونر": ["honor"],
+  "هواوي": ["huawei"],
+  "انفينكس": ["infinix"],
+  "تكنو": ["tecno"],
+  "بلايستيشن": ["playstation", "ps"],
+  "بلاي": ["playstation", "ps"],
+  "ستيشن": ["playstation", "ps"],
+  "ساعه": ["watch"],
+  "سماعات": ["airpods", "buds", "headphone"],
+  "سماعه": ["airpods", "buds", "headphone"],
+  "تابلت": ["tab", "ipad", "tablet"],
+  "ايباد": ["ipad", "tab"],
+  "برو": ["pro"],
+  "ماكس": ["max"],
+  "بلس": ["plus"],
+  "ميني": ["mini"],
+  "اير": ["air"],
+  "جديد": ["جديد", "متبرشم", "new", "sealed"],
+  "مستعمل": ["مستعمل", "used"],
+  "معفي": ["معفي", "معفى", "exempt"],
+  "ضريبه": ["ضريبه", "ضريبة", "tax"],
+  "بطاريه": ["بطاريه", "battery"],
+};
+
+const searchTokens = (query) => {
+  const normalized = normalizeSearchText(query);
+  if (!normalized) return [];
+  // «آيفون» كلمة واحدة بعد التطبيع، و«اي فون» كلمتين؛ نوحّدهما قبل التقسيم
+  const merged = normalized.replace(/(^| )اي فون(?= |$)/g, "$1ايفون");
+  return merged.split(" ").filter(Boolean);
+};
+
+const matchesSearchQuery = (haystack, query) => {
+  const tokens = searchTokens(query);
+  if (!tokens.length) return true;
+  const hay = ` ${normalizeSearchText(haystack)} `;
+  return tokens.every((token) => {
+    const alternatives = [token, ...(SEARCH_SYNONYMS[token] || [])].map(normalizeSearchText);
+    return alternatives.some((alt) => alt && hay.includes(alt));
+  });
+};
+
+const deviceSearchText = (item) => {
+  const name = item.deviceName || "";
+  const extras = [];
+  if (isIphoneName(name)) extras.push("iphone ip ايفون ابل apple");
+  const brand = detectAndroidBrand(name);
+  if (brand) {
+    const found = ANDROID_BRANDS.find((b) => b.id === brand);
+    if (found) extras.push(brand, found.label);
+    if (brand === "samsung") extras.push("galaxy جالاكسي");
+    if (brand === "xiaomi") extras.push("redmi poco ريدمي بوكو");
+  }
+  if (isHeadphonesName(name)) extras.push("سماعات سماعه airpods buds");
+  const color = getDeviceColor(item);
+  if (color) extras.push(color.label);
+  return [name, item.specs, item.deviceType, ...extras].filter(Boolean).join(" ");
+};
+
+const deviceCondition = (item) => {
+  const text = normalizeSearchText(`${item.deviceName || ""} ${item.specs || ""}`);
+  return /(^| )(جديد|متبرشم|new|sealed)( |$)/.test(text) ? "new" : "used";
+};
+
+const PRICE_RANGES = [
+  { id: "all", label: "كل الميزانيات", min: 0, max: Infinity },
+  { id: "u10", label: "لحد 10 آلاف", min: 0, max: 10000 },
+  { id: "10-20", label: "10 – 20 ألف", min: 10000, max: 20000 },
+  { id: "20-40", label: "20 – 40 ألف", min: 20000, max: 40000 },
+  { id: "40+", label: "أكتر من 40 ألف", min: 40000, max: Infinity },
+];
+const matchesPriceRange = (price, rangeId) => {
+  const range = PRICE_RANGES.find((r) => r.id === rangeId) || PRICE_RANGES[0];
+  const value = Number(price) || 0;
+  if (range.id === "all") return true;
+  return value > 0 && value >= range.min && value <= range.max;
 };
 
 const OTHER_ACCOUNTS = ["بيكا", "الهواري", "تك لاين"];
@@ -508,6 +617,9 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [brandFilter, setBrandFilter] = useState("all");
+  const [conditionFilter, setConditionFilter] = useState("all");
+  const [budgetFilter, setBudgetFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("recommended");
 
   // نافذة «بيع» السريعة
   const [sellingItem, setSellingItem] = useState(null);
@@ -1164,10 +1276,10 @@ export default function App() {
         const b = detectAndroidBrand(item.deviceName);
         matchesBrand = brandFilter === "other" ? b === null : b === brandFilter;
       }
-      const matchesSearch =
-        item.deviceName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.specs?.toLowerCase().includes(searchTerm.toLowerCase());
-      return isAvailable && matchesType && matchesBrand && matchesSearch;
+      const matchesSearch = matchesSearchQuery(deviceSearchText(item), searchTerm);
+      const matchesCondition = conditionFilter === "all" || deviceCondition(item) === conditionFilter;
+      const matchesBudget = matchesPriceRange(item.expectedSellPrice, budgetFilter);
+      return isAvailable && matchesType && matchesBrand && matchesSearch && matchesCondition && matchesBudget;
     });
 
     // الآيفونات بالموديل (الأحدث أولاً)، وباقي الأجهزة بالسعر زي ما كان
@@ -1179,9 +1291,41 @@ export default function App() {
       if (ka === null && kb !== null) return 1;
       return (Number(b.expectedSellPrice) || 0) - (Number(a.expectedSellPrice) || 0);
     });
+    if (sortOrder === "price-asc" || sortOrder === "price-desc") {
+      const byPrice = [...list].sort((a, b) => {
+        const pa = Number(a.expectedSellPrice) || 0;
+        const pb = Number(b.expectedSellPrice) || 0;
+        if (!pa && pb) return 1;
+        if (pa && !pb) return -1;
+        return sortOrder === "price-asc" ? pa - pb : pb - pa;
+      });
+      if (!focusedDeviceId) return byPrice;
+      return [...byPrice].sort((a, b) => (a.id === focusedDeviceId ? -1 : b.id === focusedDeviceId ? 1 : 0));
+    }
     if (!focusedDeviceId) return sorted;
     return [...sorted].sort((a, b) => (a.id === focusedDeviceId ? -1 : b.id === focusedDeviceId ? 1 : 0));
-  }, [devices, searchTerm, typeFilter, brandFilter, focusedDeviceId]);
+  }, [devices, searchTerm, typeFilter, brandFilter, conditionFilter, budgetFilter, sortOrder, focusedDeviceId]);
+
+  // قسم الآيفون الجديد في مكوّن منفصل؛ نبعتله نفس البحث والفلاتر عشان يشمل كل الأقسام
+  useEffect(() => {
+    if (isStaff) return;
+    window.dispatchEvent(new CustomEvent("delta-catalog-filters", {
+      detail: { search: searchTerm, condition: conditionFilter, budget: budgetFilter, sort: sortOrder },
+    }));
+  }, [isStaff, searchTerm, conditionFilter, budgetFilter, sortOrder]);
+
+  useEffect(() => {
+    const clear = () => {
+      setSearchTerm("");
+      setTypeFilter("all");
+      setBrandFilter("all");
+      setConditionFilter("all");
+      setBudgetFilter("all");
+      setSortOrder("recommended");
+    };
+    window.addEventListener("delta-clear-filters", clear);
+    return () => window.removeEventListener("delta-clear-filters", clear);
+  }, []);
 
   // ماركات الأندرويد الموجودة فعلاً في الأجهزة المتاحة (لعرض فلاتر الماركات)
   const androidBrandsPresent = useMemo(() => {
@@ -1393,7 +1537,7 @@ export default function App() {
   // ==========================================
   if (!isStaff) {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden">
+      <div dir="rtl" className="min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden pb-20 sm:pb-0">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.14),transparent_60%)]" />
         <header className="bg-[#060a12]/80 border-b border-white/10 sm:sticky sm:top-0 z-30 backdrop-blur-xl">
           <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
@@ -1444,6 +1588,7 @@ export default function App() {
               <p className="text-sm text-slate-400 max-w-xl">
                 أجهزة مفحوصة بمواصفات وأسعار واضحة. أكّد التوفر على واتساب قبل ما تيجي — {SHOP_INFO.address}
               </p>
+              <p className="text-xs text-emerald-300/90 mt-1.5 font-semibold">مواعيدنا: {SHOP_INFO.hours}</p>
               {snapshotNote && (
                 <p className="text-xs text-amber-200 max-w-xl mt-2">
                   دي نسخة محفوظة من القائمة بتاريخ {snapshotNote} وممكن تكون اتغيرت. أكّد التوفر والسعر على واتساب قبل ما تيجي.
@@ -1479,7 +1624,7 @@ export default function App() {
               </span>
               <input
                 type="text"
-                placeholder="ابحث عن جهاز أو مواصفات..."
+                placeholder="ابحث بالعربي أو الإنجليزي… مثال: آيفون 13 أو سامسونج"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full bg-white/[0.04] border border-white/10 rounded-2xl pr-11 pl-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400/70 focus:bg-white/[0.06] transition"
@@ -1541,6 +1686,38 @@ export default function App() {
                 )}
               </div>
             )}
+            <div className="grid grid-cols-3 gap-2">
+              <label className="block">
+                <span className="sr-only">الحالة</span>
+                <select value={conditionFilter} onChange={(e) => setConditionFilter(e.target.value)} className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400/70">
+                  <option value="all">جديد ومستعمل</option>
+                  <option value="used">مستعمل</option>
+                  <option value="new">جديد</option>
+                </select>
+              </label>
+              <label className="block">
+                <span className="sr-only">الميزانية</span>
+                <select value={budgetFilter} onChange={(e) => setBudgetFilter(e.target.value)} className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400/70">
+                  {PRICE_RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="sr-only">الترتيب</span>
+                <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400/70">
+                  <option value="recommended">الترتيب المقترح</option>
+                  <option value="price-asc">السعر: من الأقل</option>
+                  <option value="price-desc">السعر: من الأعلى</option>
+                </select>
+              </label>
+            </div>
+            {!dataLoading && (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <span>{customerDevices.length} جهاز متاح{searchTerm.trim() ? ` مطابق لبحث «${searchTerm.trim()}»` : ""} في القائمة دي، وقسم الآيفون الجديد تحت بيتصفى بنفس البحث.</span>
+                {(searchTerm || typeFilter !== "all" || conditionFilter !== "all" || budgetFilter !== "all") && (
+                  <button type="button" onClick={() => window.dispatchEvent(new Event("delta-clear-filters"))} className="text-cyan-300 font-bold hover:text-cyan-200">امسح البحث والفلاتر</button>
+                )}
+              </div>
+            )}
           </div>
 
           {dataLoading ? (
@@ -1558,8 +1735,13 @@ export default function App() {
               </a>
             </div>
           ) : customerDevices.length === 0 ? (
-            <div className="bg-white/[0.03] border border-white/10 rounded-3xl py-12 text-center text-slate-400 text-sm">
-              لا توجد أجهزة متاحة مطابقة للبحث حالياً.
+            <div className="bg-white/[0.03] border border-white/10 rounded-3xl py-10 px-4 text-center text-slate-400 text-sm space-y-4">
+              <p>لا توجد أجهزة متاحة مطابقة للبحث والفلاتر دي حالياً. جرّب تمسح الفلاتر، أو شوف قسم الآيفون الجديد تحت، أو اسألنا وهنقولك أقرب بديل متاح.</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={() => window.dispatchEvent(new Event("delta-clear-filters"))} className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold px-5 py-2.5 rounded-xl">امسح البحث والفلاتر</button>
+                <a href="#new-iphone" onClick={(e) => { const t = document.getElementById("new-iphone"); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } }} className="bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-300/30 text-cyan-200 font-bold px-5 py-2.5 rounded-xl">شوف الآيفون الجديد</a>
+                <a href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent(`عايز أسأل عن جهاز: ${searchTerm.trim() || "مش لاقيه في الموقع"}`)}`} target="_blank" rel="noreferrer" className="bg-gradient-to-l from-emerald-400 to-emerald-500 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl">اسأل على واتساب</a>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
@@ -1584,6 +1766,12 @@ export default function App() {
           </section>
           <Services />
         </main>
+
+        <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-[#060a12]/95 backdrop-blur-xl border-t border-white/10 px-3 py-2.5 grid grid-cols-3 gap-2">
+          <a href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أستفسر عن جهاز متاح")}`} target="_blank" rel="noreferrer" className="text-center bg-gradient-to-l from-emerald-400 to-emerald-500 text-slate-950 font-extrabold text-sm py-3 rounded-xl">واتساب</a>
+          <a href={`tel:${SHOP_INFO.phones[0]}`} className="text-center bg-white/10 border border-white/15 text-white font-bold text-sm py-3 rounded-xl">اتصال</a>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Delta Technology Diamond Mall Hosary 6th of October")}`} target="_blank" rel="noreferrer" className="text-center bg-white/10 border border-white/15 text-white font-bold text-sm py-3 rounded-xl">الاتجاهات</a>
+        </div>
 
         {/* نافذة تسجيل الدخول */}
         {showLoginModal && (
