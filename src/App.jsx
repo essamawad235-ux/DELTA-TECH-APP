@@ -1,5 +1,6 @@
 import LOGO from './logo.js';
 import Hero, { Services } from './Hero.jsx';
+import { parseSpecs, TONE_CLASS } from './specs.js';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { initializeApp } from 'firebase/app';
 import {
@@ -354,6 +355,106 @@ const IconLink = ({ className = "w-4 h-4" }) => (
     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
   </svg>
 );
+
+const IconWhatsApp = ({ className = "w-4 h-4" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.02a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.21-8.24 8.21zm4.53-6.14c-.25-.13-1.47-.72-1.7-.8-.23-.08-.4-.13-.56.13-.17.25-.65.8-.8.97-.15.17-.29.19-.54.06-.25-.13-.94-.35-1.79-1.11-.66-.59-1.11-1.32-1.24-1.57-.13-.25-.01-.38.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.44.06-.67.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.55c.13.17 1.73 2.65 4.2 3.71.58.25 1.04.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.3z" />
+  </svg>
+);
+
+// كارت الجهاز: سطرين بدل خمسة، والمواصفات شارات منفصلة
+const MAX_BADGES = 5;
+
+const DeviceCard = ({ item, isFocused }) => {
+  const [open, setOpen] = useState(false);
+  const displayPrice = Number(item.expectedSellPrice) || 0;
+  const deviceColor = getDeviceColor(item);
+  const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
+  const badges = parseSpecs(item.specs);
+  const shown = open ? badges : badges.slice(0, MAX_BADGES);
+  const hidden = badges.length - shown.length;
+  const waText = encodeURIComponent(
+    `مرحباً ${SHOP_INFO.name}، كنت أستفسر عن جهاز: ${item.deviceName}${item.specs ? ` (${item.specs})` : ""}${displayPrice > 0 ? ` بسعر ${displayPrice.toLocaleString()} ج.م` : " وعايز أعرف السعر"}`
+  );
+
+  return (
+    <div
+      className={`group relative rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 transition duration-200 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] flex items-stretch gap-2.5 hover:-translate-y-0.5 ${
+        isFocused ? "border-cyan-300 ring-2 ring-cyan-400/30" : "border-white/10 hover:border-cyan-300/40"
+      }`}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-[15px] sm:text-base font-extrabold text-white leading-tight truncate">{deviceDisplayName}</h3>
+          {deviceColor && (
+            <span
+              className="inline-block w-3.5 h-3.5 rounded-full border border-white/40 flex-shrink-0"
+              style={{ backgroundColor: deviceColor.hex }}
+              title={`اللون: ${deviceColor.label}`}
+              aria-label={`اللون: ${deviceColor.label}`}
+            />
+          )}
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+          {shown.length === 0 && (
+            <span className="text-[10px] font-semibold leading-4 px-1.5 py-0.5 rounded-md border bg-white/[0.07] text-slate-300 border-white/10">
+              متوفر بالفرع
+            </span>
+          )}
+          {shown.map((badge) => (
+            <span
+              key={`${badge.label}-${badge.rank}`}
+              title={badge.hint || undefined}
+              className={`text-[10px] font-semibold leading-4 px-1.5 py-0.5 rounded-md border whitespace-nowrap ${TONE_CLASS[badge.tone] || TONE_CLASS.neutral}`}
+            >
+              {badge.label}
+            </span>
+          ))}
+          {hidden > 0 && (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/15 text-slate-300 hover:text-white hover:bg-white/10"
+            >
+              +{hidden}
+            </button>
+          )}
+          {open && badges.length > MAX_BADGES && (
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/15 text-slate-300 hover:text-white hover:bg-white/10"
+            >
+              أقل
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="w-[102px] flex-shrink-0 flex flex-col items-stretch justify-between gap-1.5">
+        <div className="text-center leading-none">
+          {displayPrice > 0 ? (
+            <span className="text-[15px] font-extrabold text-white whitespace-nowrap">
+              {displayPrice.toLocaleString()}
+              <span className="text-[10px] font-bold text-slate-400"> ج.م</span>
+            </span>
+          ) : (
+            <span className="text-[11px] font-bold text-slate-300">تواصل للسعر</span>
+          )}
+        </div>
+        <a
+          href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${waText}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center justify-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-extrabold leading-tight px-1.5 py-1.5 rounded-lg transition"
+        >
+          <IconWhatsApp className="w-3 h-3 flex-shrink-0" />
+          <span>اسأل على واتساب</span>
+        </a>
+      </div>
+    </div>
+  );
+};
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -1455,68 +1556,10 @@ export default function App() {
               لا توجد أجهزة متاحة مطابقة للبحث حالياً.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {customerDevices.map((item) => {
-                const displayPrice = Number(item.expectedSellPrice) || 0;
-                const isFocused = item.id === focusedDeviceId;
-                const deviceColor = getDeviceColor(item);
-                const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
-                const waText = encodeURIComponent(
-                  `مرحباً ${SHOP_INFO.name}، كنت أستفسر عن جهاز: ${item.deviceName}${item.specs ? ` (${item.specs})` : ""}${displayPrice > 0 ? ` بسعر ${displayPrice.toLocaleString()} ج.م` : " وعايز أعرف السعر"}`
-                );
-                return (
-                  <div
-                    key={item.id}
-                    className={`group relative rounded-3xl p-5 flex flex-col justify-between gap-5 transition duration-300 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] hover:-translate-y-0.5 ${
-                      isFocused
-                        ? "border-cyan-300 ring-2 ring-cyan-400/30"
-                        : "border-white/10 hover:border-cyan-300/40"
-                    }`}
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-cyan-200 bg-cyan-400/10 border border-cyan-300/20 px-2.5 py-1 rounded-full">
-                          {item.deviceType || "موبايل"}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> متاح
-                        </span>
-                      </div>
-                      <h3 className="text-xl font-extrabold text-white leading-snug flex items-center gap-2">
-                        <span>{deviceDisplayName}</span>
-                        {deviceColor && (
-                          <span
-                            className="inline-block w-5 h-5 rounded-full border-2 border-white/40 shadow-md flex-shrink-0"
-                            style={{ backgroundColor: deviceColor.hex }}
-                            title={`اللون: ${deviceColor.label}`}
-                            aria-label={`اللون: ${deviceColor.label}`}
-                          />
-                        )}
-                      </h3>
-                      <p className="text-sm text-slate-400 leading-relaxed min-h-[2.5rem]">
-                        {item.specs || "متوفر بالفرع"}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-white/10 space-y-3">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[11px] text-slate-500">السعر</span>
-                        <span className="text-2xl font-extrabold text-white">
-                          {displayPrice > 0 ? <>{displayPrice.toLocaleString()} <span className="text-sm font-bold text-slate-400">ج.م</span></> : "تواصل للسعر"}
-                        </span>
-                      </div>
-                      <a
-                        href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${waText}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block text-center bg-white/[0.06] group-hover:bg-emerald-400 group-hover:text-slate-950 border border-white/10 group-hover:border-transparent text-white px-4 py-3 rounded-2xl text-sm font-bold transition"
-                      >
-                        اسأل على واتساب
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+              {customerDevices.map((item) => (
+                <DeviceCard key={item.id} item={item} isFocused={item.id === focusedDeviceId} />
+              ))}
             </div>
           )}
           <section className="rounded-3xl border border-emerald-300/20 bg-gradient-to-l from-emerald-400/10 via-cyan-400/5 to-transparent p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
