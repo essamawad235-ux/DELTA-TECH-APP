@@ -484,7 +484,9 @@ const DeviceCard = ({ item, isFocused }) => {
   const deviceColor = getDeviceColor(item);
   const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
   const badges = parseSpecs(item.specs);
-  const shown = open ? badges : badges.slice(0, MAX_BADGES);
+  const batteryBadge = badges.find((b) => /^بطارية/.test(b.label));
+  const ordered = batteryBadge ? [batteryBadge, ...badges.filter((b) => b !== batteryBadge)] : badges;
+  const shown = open ? ordered : ordered.slice(0, MAX_BADGES);
   const hidden = badges.length - shown.length;
   const waText = encodeURIComponent(
     `مرحباً ${SHOP_INFO.name}، كنت أستفسر عن جهاز: ${item.deviceName}${item.specs ? ` (${item.specs})` : ""}${displayPrice > 0 ? ` بسعر ${displayPrice.toLocaleString()} ج.م` : " وعايز أعرف السعر"}`
@@ -505,16 +507,17 @@ const DeviceCard = ({ item, isFocused }) => {
           >
             {deviceDisplayName}
           </h3>
-          {deviceColor && (
-            <span
-              className="inline-block w-3.5 h-3.5 rounded-full border border-white/40 flex-shrink-0"
-              style={{ backgroundColor: deviceColor.hex }}
-              title={`اللون: ${deviceColor.label}`}
-              aria-label={`اللون: ${deviceColor.label}`}
-            />
-          )}
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-1">
+          {deviceColor && (
+            <span
+              className="inline-flex items-center gap-1 text-[10px] font-semibold leading-4 px-1.5 py-0.5 rounded-md border border-white/15 bg-white/[0.06] text-slate-300 whitespace-nowrap"
+              title={`اللون: ${deviceColor.label}`}
+            >
+              <span className="inline-block w-2.5 h-2.5 rounded-full border border-white/40" style={{ backgroundColor: deviceColor.hex }} />
+              {deviceColor.label}
+            </span>
+          )}
           {shown.length === 0 && (
             <span className="text-[10px] font-semibold leading-4 px-1.5 py-0.5 rounded-md border bg-white/[0.07] text-slate-300 border-white/10">
               متوفر بالفرع
