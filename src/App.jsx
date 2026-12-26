@@ -1689,7 +1689,6 @@ export default function App() {
         </header>
 
         <Hero devices={devices} />
-        <Hero />
         {notFoundPath && (
           <div className="max-w-6xl mx-auto px-4 pt-6">
             <div className="bg-amber-500/10 border border-amber-500/30 text-amber-100 rounded-2xl px-4 py-3 text-sm">
