@@ -68,8 +68,8 @@ function price(q) {
   // a customer reads for a deduction is exactly what it removed from the ceiling.
   const lowF = BUY_LOW - conf.w;
   const highF = BUY_HIGH - conf.w / 2;
-  const baseLow = round100(ref.base * lowF);
-  const baseHigh = round100(ref.base * highF);
+  const baseLow = Math.round(ref.base * lowF);
+  const baseHigh = Math.round(ref.base * highF);
   let low = baseLow;
   let high = baseHigh;
   const parts = [];

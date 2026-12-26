@@ -147,13 +147,14 @@ function ValuationForm() {
             <ul className="space-y-1">
               <li className="flex items-center justify-between gap-3">
                 <span>سعر الموديل ده بحالته الأساسية</span>
-                <span dir="ltr" className="text-slate-200">{fmt(res.baseLow)} - {fmt(res.baseHigh)} ج.م</span>
+                <span dir="ltr" className="text-slate-200">{fmt(res.baseLow)} / {fmt(res.baseHigh)}</span>
               </li>
               {res.parts.length === 0 && <li className="text-slate-400">مفيش خصومات: البطارية حوالي ٩٠٪ ومن غير عيوب معلنة.</li>}
+              {res.parts.length > 0 && <li className="text-[11px] text-slate-500">الخصم على الحد الأدنى / أعلى المدى</li>}
               {res.parts.map((p, i) => (
                 <li key={i} className="flex items-center justify-between gap-3">
                   <span>{PART_LABEL[p.k] ? PART_LABEL[p.k](p) : p.k}</span>
-                  <span dir="ltr" className={p.egp < 0 ? 'text-red-300' : 'text-emerald-300'}>{(p.egp > 0 ? '+' : '') + fmt(p.egp)} ج.م</span>
+                  <span dir="ltr" className={p.egp < 0 ? 'text-red-300' : 'text-emerald-300'}>{(p.egpLow > 0 ? '+' : '') + fmt(p.egpLow)} / {(p.egp > 0 ? '+' : '') + fmt(p.egp)}</span>
                 </li>
               ))}
             </ul>
