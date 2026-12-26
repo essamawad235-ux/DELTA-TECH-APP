@@ -27,7 +27,31 @@ const STEPS = [
   { n: '3', t: 'افحص في الفرع', d: 'تفحص الجهاز قدامك، والسعر النهائي بعد الفحص.' },
 ];
 
-export function Hero() {
+// كارت «لقطة الأسبوع» بياخد بياناته من الكتالوج نفسه — مفيش سعر مكتوب في الكود.
+// لو الجهاز اتباع أو مش موجود في القائمة، الكارت بيختفي بدل ما يعرض رقم مش في القائمة.
+const FEATURED = { model: /^iphone\s*17\s*$/i, storage: 256, colour: /white|أبيض|ابيض/i, battery: 93, exempt: true };
+const pickFeatured = (devices) =>
+  (devices || []).find((d) => {
+    if (!d || d.status !== 'متاح') return false;
+    if (!FEATURED.model.test(String(d.deviceName || '').trim())) return false;
+    if (!Number(d.expectedSellPrice)) return false;
+    const specs = String(d.specs || '');
+    if (!new RegExp(`(^|[^0-9])${FEATURED.storage}\\s*(gb|g|جيجا)`, 'i').test(specs)) return false;
+    if (!FEATURED.colour.test(specs)) return false;
+    if (!new RegExp(`بطارية\\s*${FEATURED.battery}\\s*%`).test(specs)) return false;
+    if (FEATURED.exempt && !/معفي|معفى/.test(specs)) return false;
+    return true;
+  }) || null;
+
+const cleanSpecs = (s) =>
+  String(s || '')
+    .replace(/اللون\s*:\s*[^،,]+/g, '')
+    .replace(/[\s،,]+$/, '')
+    .trim();
+
+export function Hero({ devices = [] }) {
+  const featured = pickFeatured(devices);
+  const featuredPrice = featured ? Number(featured.expectedSellPrice) : 0;
   const go = (id) => () => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -69,23 +93,25 @@ export function Hero() {
             </div>
           </div>
 
+          {featured && (
           <div className="dt-up2 relative">
             <div aria-hidden="true" className="absolute -inset-6 bg-[radial-gradient(circle,rgba(52,211,153,0.18),transparent_65%)] blur-2xl" />
             <div className="relative rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-5 backdrop-blur">
-              <img src="/iphone17-hero.jpg" alt="iPhone 17 أبيض 256GB" className="w-full h-64 sm:h-72 rounded-2xl object-cover ring-1 ring-white/10" />
+              <img src="/iphone17-hero.jpg" alt={`${featured.deviceName} ${cleanSpecs(featured.specs)}`} className="w-full h-64 sm:h-72 rounded-2xl object-cover ring-1 ring-white/10" />
               <div className="pt-5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-amber-200 bg-amber-300/10 border border-amber-300/30 rounded-full px-3 py-1">لقطة الأسبوع</span>
-                  <span className="text-3xl font-extrabold text-white">52,000 <span className="text-sm font-bold text-slate-400">جنيه</span></span>
+                  <span className="text-3xl font-extrabold text-white">{featuredPrice.toLocaleString('en-US')} <span className="text-sm font-bold text-slate-400">جنيه</span></span>
                 </div>
-                <div className="text-xl font-extrabold text-white">iPhone 17</div>
-                <div className="text-xs text-slate-400 leading-relaxed">256GB، أبيض، بطارية 92%، معفي من الضريبة، بالكرتونة</div>
-                <a href={wa('عايز أحجز iPhone 17 بسعر 52,000')} target="_blank" rel="noreferrer" className="block text-center mt-3 px-5 py-3 rounded-2xl bg-gradient-to-l from-emerald-400 to-emerald-500 hover:brightness-110 text-slate-950 font-extrabold transition">
+                <div className="text-xl font-extrabold text-white">{featured.deviceName}</div>
+                <div className="text-xs text-slate-400 leading-relaxed">{cleanSpecs(featured.specs)}</div>
+                <a href={wa(`عايز أحجز ${featured.deviceName} بسعر ${featuredPrice.toLocaleString('en-US')}`)} target="_blank" rel="noreferrer" className="block text-center mt-3 px-5 py-3 rounded-2xl bg-gradient-to-l from-emerald-400 to-emerald-500 hover:brightness-110 text-slate-950 font-extrabold transition">
                   احجزه على واتساب
                 </a>
               </div>
             </div>
           </div>
+          )}
         </div>
 
         <div className="grid sm:grid-cols-3 gap-4">

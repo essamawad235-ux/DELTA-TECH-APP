@@ -44,7 +44,7 @@ function ValuationForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ model: f.model, storage: f.storage, tax: f.tax, battery: batteryNum, backReplaced: f.back,
-          screenReplaced: f.screen, noBox: f.noBox, otherDefect: f.defect, demo: DEMO_UI }),
+          screenReplaced: f.screen, noBox: f.noBox, otherDefect: f.defect, notes: notesClean, demo: DEMO_UI }),
       });
       setRes(await r.json());
     } catch (err) {
@@ -159,35 +159,51 @@ const inBudget = (price, budget) => {
   return true;
 };
 
+const isNewIphone = (item) => {
+  const name = String(item.deviceName || '');
+  if (!/iphone|^\s*ip\s?\d/i.test(name)) return false;
+  const text = name + ' ' + String(item.specs || '');
+  if (/مستعمل|مستعملة|used/i.test(text)) return false;
+  return /جديد|جديدة|new|sealed|متبرشم/i.test(text);
+};
+
 function NewCatalog() {
   const [d, setD] = useState(null);
   const [filters, setFilters] = useState({ search: '', condition: 'all', budget: 'all', sort: 'recommended' });
   useEffect(() => {
-    fetch('/api/catalog').then((r) => r.json()).then(setD).catch(() => setD({ status: 'unavailable', items: [] }));
+    // نفس مصدر قائمة الأجهزة الرئيسية: لقطة الكتالوج. مفيش سعر تاني محسوب هنا،
+    // عشان الجهاز الواحد ما يظهرش بسعرين على نفس الصفحة.
+    fetch('/api/public-catalog')
+      .then((r) => r.json())
+      .then((doc) => {
+        const raw = doc && doc.fields && doc.fields.specs && doc.fields.specs.stringValue;
+        const list = raw ? JSON.parse(raw) : [];
+        setD({ items: (Array.isArray(list) ? list : []).filter((i) => i && i.status === 'متاح') });
+      })
+      .catch(() => setD({ items: [] }));
   }, []);
   useEffect(() => {
     const onFilters = (e) => setFilters(e.detail || { search: '', condition: 'all', budget: 'all', sort: 'recommended' });
     window.addEventListener('delta-catalog-filters', onFilters);
     return () => window.removeEventListener('delta-catalog-filters', onFilters);
   }, []);
-  if (!d || d.status !== 'ok' || !d.items.length) return null;
+  if (!d || !d.items.length) return null;
   if (filters.condition === 'used') return null;
   const visible = d.items.filter((i) => {
-    const taxText = i.tax === 'exempt' ? 'معفي exempt' : i.tax === 'taxed' ? 'عليه ضريبة tax' : '';
-    const text = [i.name, i.storage, i.color, taxText, i.esim ? 'esim e-sim' : '', ...(i.tags || [])].filter(Boolean).join(' ');
-    return matchesNewSearch(text, filters.search) && inBudget(i.price, filters.budget);
+    if (!isNewIphone(i)) return false;
+    const text = [i.deviceName, i.specs].filter(Boolean).join(' ');
+    return matchesNewSearch(text, filters.search) && inBudget(i.expectedSellPrice, filters.budget);
   });
   const items = [...visible].sort((a, b) => {
-    if (filters.sort === 'price-asc') return (Number(a.price) || 0) - (Number(b.price) || 0);
-    if (filters.sort === 'price-desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
-    return Number(b.available) - Number(a.available);
+    if (filters.sort === 'price-asc') return (Number(a.expectedSellPrice) || 0) - (Number(b.expectedSellPrice) || 0);
+    if (filters.sort === 'price-desc') return (Number(b.expectedSellPrice) || 0) - (Number(a.expectedSellPrice) || 0);
+    return (Number(b.expectedSellPrice) || 0) - (Number(a.expectedSellPrice) || 0);
   });
   return (
     <section id="new-iphone" style={{ scrollMarginTop: 150 }} className={card}>
       <h2 className="text-2xl font-extrabold text-white mb-3">آيفون جديد</h2>
       <p className={note + ' mb-2'}>
         أكّد التوفر والسعر على واتساب.
-        {d.updated ? <>{' آخر تحديث للقائمة: '}<span dir="ltr" style={{ whiteSpace: 'nowrap' }}>{d.updated}</span></> : null}
       </p>
       <p className="text-xs text-slate-400 mb-1">{items.length} جهاز آيفون جديد مطابق للبحث والفلاتر الحالية.</p>
       {items.length === 0 && (
@@ -197,20 +213,19 @@ function NewCatalog() {
         </div>
       )}
       {items.map((i, k) => {
-        const taxT = i.tax === 'exempt' ? 'معفي' : i.tax === 'taxed' ? 'عليه ضريبة' : null;
-        const t = i.name + ' ' + i.storage + (taxT ? ' ' + taxT : '') + (i.esim ? ' e-SIM' : '') + (i.color ? ' ' + i.color : '');
+        const t = `${i.deviceName} ${i.specs || ''}`.trim();
+        const specsText = String(i.specs || '').replace(/اللون\s*:\s*[^،,]+/g, '').replace(/[\s،,]+$/, '').trim();
+        const priceText = fmt(i.expectedSellPrice);
         return (
-          <div key={k} className={'flex items-center justify-between gap-3 py-3 ' + (k ? 'border-t border-slate-800 ' : '') + (i.available ? '' : 'opacity-50')}>
+          <div key={i.id || k} className={'flex items-center justify-between gap-3 py-3 ' + (k ? 'border-t border-slate-800 ' : '')}>
             <div className="min-w-0">
-              <div className="font-bold text-white">{i.name} <span dir="ltr">{i.storage}</span></div>
-              <div className="text-xs text-slate-400 mt-0.5">{[taxT, i.esim ? 'e-SIM' : null, i.color].concat(i.tags).filter(Boolean).filter((x, j, a) => a.indexOf(x) === j).join(' · ')}</div>
+              <div className="font-bold text-white">{i.deviceName}</div>
+              {specsText && <div className="text-xs text-slate-400 mt-0.5">{specsText}</div>}
             </div>
             <div className="text-left shrink-0">
-              <div className="font-bold text-white text-lg">{fmt(i.price)} ج.م</div>
-              {i.available ? (
-                <a href={wa('عايز أسأل عن ' + t + ' بسعر ' + fmt(i.price) + ' ج.م، وعايز أتأكد من التوفر')} target="_blank" rel="noreferrer"
-                  className="text-xs text-emerald-400 font-semibold">اطلب على واتساب</a>
-              ) : <span className="text-xs text-slate-500">غير متاح حاليا</span>}
+              <div className="font-bold text-white text-lg">{priceText} ج.م</div>
+              <a href={wa('عايز أسأل عن ' + t + ' بسعر ' + priceText + ' ج.م، وعايز أتأكد من التوفر')} target="_blank" rel="noreferrer"
+                className="text-xs text-emerald-400 font-semibold">اطلب على واتساب</a>
             </div>
           </div>
         );
