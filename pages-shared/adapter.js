@@ -90,3 +90,5 @@ export async function run(context, handler, options = {}) {
 }
 
 // Triggering the first Cloudflare preview build (2026-12-26).
+
+// Rebuild after setting the valuation bands in the Pages project.
