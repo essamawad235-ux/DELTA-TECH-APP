@@ -478,12 +478,51 @@ const IconWhatsApp = ({ className = "w-4 h-4" }) => (
 // كارت الجهاز: سطرين بدل خمسة، والمواصفات شارات منفصلة
 const MAX_BADGES = 5;
 
+// حالة ضريبة الاستيراد: شارة واحدة واضحة على كارت الموبايل بدل كلام متفرق
+// بتتحدد من توكن «الضريبة: …» اللي الإدارة بتحفظه جوه خانة المواصفات،
+// ولو مفيش توكن بتتقرأ من كلام قوائم الموردين (معفي / عليه ضريبة)
+const TAX_STATUS_LABEL = { paid: "الضريبة مدفوعة", unpaid: "الضريبة غير مدفوعة", unknown: "الضريبة غير مؤكدة" };
+const TAX_STATUS_TONE = { paid: "good", unpaid: "warn", unknown: "neutral" };
+const TAX_BADGE_STATUS = {
+  "الضريبة مدفوعة": "paid",
+  "معفي ضريبة": "paid",
+  "الضريبة غير مدفوعة": "unpaid",
+  "عليه ضريبة": "unpaid",
+  "الضريبة غير مؤكدة": "unknown",
+  "الضريبة لسه مشتغلتش": "unknown",
+  "فترة سماح شهرين": "unknown",
+};
+const TAX_TOKEN_LABEL = { paid: "مدفوعة", unpaid: "غير مدفوعة", unknown: "غير مؤكدة" };
+// تظهر شارة الضريبة على الموبايلات بس — هي اللي عليها رسوم الاستيراد
+const showsTaxStatus = (item) => (item?.deviceType || "موبايل") === "موبايل";
+const stripTaxToken = (specs) =>
+  String(specs || "")
+    .replace(/(?:^|[،,])\s*الضريبة\s*:\s*(?:غير\s*مدفوعة|غير\s*مؤكدة|مدفوعة)\s*/g, "،")
+    .replace(/[،,]\s*[،,]+/g, "،")
+    .replace(/^[\s،,]+|[\s،,]+$/g, "")
+    .trim();
+const withTaxToken = (specs, status) => {
+  const base = stripTaxToken(specs);
+  const label = TAX_TOKEN_LABEL[status];
+  if (!label) return base;
+  return base ? `${base}، الضريبة: ${label}` : `الضريبة: ${label}`;
+};
+const explicitTaxStatus = (specs) => {
+  const m = String(specs || "").match(/الضريبة\s*:\s*(غير\s*مدفوعة|غير\s*مؤكدة|مدفوعة)/);
+  if (!m) return "";
+  if (/^غير\s*مدفوعة/.test(m[1])) return "unpaid";
+  if (/^غير\s*مؤكدة/.test(m[1])) return "unknown";
+  return "paid";
+};
+
 const DeviceCard = ({ item, isFocused }) => {
   const [open, setOpen] = useState(false);
   const displayPrice = Number(item.expectedSellPrice) || 0;
   const deviceColor = getDeviceColor(item);
   const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
-  const badges = parseSpecs(item.specs);
+  const allBadges = parseSpecs(item.specs);
+  const taxStatus = allBadges.map((x) => TAX_BADGE_STATUS[x.label]).find(Boolean) || "unknown";
+  const badges = allBadges.filter((x) => !TAX_BADGE_STATUS[x.label]);
   const shown = open ? badges : badges.slice(0, MAX_BADGES);
   const hidden = badges.length - shown.length;
   const waText = encodeURIComponent(
@@ -548,6 +587,16 @@ const DeviceCard = ({ item, isFocused }) => {
             </button>
           )}
         </div>
+        {showsTaxStatus(item) && (
+          <div className="mt-1.5">
+            <span
+              className={`inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border ${TONE_CLASS[TAX_STATUS_TONE[taxStatus]] || TONE_CLASS.neutral}`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
+              {TAX_STATUS_LABEL[taxStatus]}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="w-[100px] flex-shrink-0 min-w-0 flex flex-col items-stretch justify-between gap-1.5">
@@ -650,6 +699,7 @@ export default function App() {
     clientOrSupplier: "عبدو",
     accessories: "",
     notes: "",
+    taxStatus: "",
   });
 
   useEffect(() => {
@@ -1382,6 +1432,7 @@ export default function App() {
       clientOrSupplier: "عبدو",
       accessories: "",
       notes: "",
+      taxStatus: "",
     });
     setIsFormOpen(true);
   };
@@ -1400,6 +1451,7 @@ export default function App() {
       clientOrSupplier: item.clientOrSupplier || "عبدو",
       accessories: item.accessories || "",
       notes: item.notes || "",
+      taxStatus: explicitTaxStatus(item.specs),
     });
     setIsFormOpen(true);
   };
@@ -1440,7 +1492,7 @@ export default function App() {
       deviceName: formData.deviceName.trim(),
       deviceType: formData.deviceType || "موبايل",
       imei: formData.imei.trim(),
-      specs: formData.specs.trim(),
+      specs: withTaxToken(formData.specs.trim(), formData.taxStatus),
       buyPrice: isAdmin
         ? Number(formData.buyPrice) || 0
         : editingItem
@@ -1748,11 +1800,14 @@ export default function App() {
               </div>
             </div>
           ) : (
+            <>
+            <p className="text-[11px] text-slate-500 mb-2">حالة ضريبة كل موبايل مكتوبة على الكارت: مدفوعة، غير مدفوعة، أو غير مؤكدة. أكّدها معانا على واتساب قبل الشراء.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
               {customerDevices.map((item) => (
                 <DeviceCard key={item.id} item={item} isFocused={item.id === focusedDeviceId} />
               ))}
             </div>
+            </>
           )}
           <section className="rounded-3xl border border-emerald-300/20 bg-gradient-to-l from-emerald-400/10 via-cyan-400/5 to-transparent p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
@@ -2552,6 +2607,21 @@ export default function App() {
                     <option value="صيانة">صيانة</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">حالة ضريبة الاستيراد (بتظهر للعميل)</label>
+                <select
+                  value={formData.taxStatus || ""}
+                  onChange={(e) => setFormData({ ...formData, taxStatus: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"
+                >
+                  <option value="">تلقائي من المواصفات</option>
+                  <option value="paid">مدفوعة</option>
+                  <option value="unpaid">غير مدفوعة</option>
+                  <option value="unknown">غير مؤكدة</option>
+                </select>
+                <p className="text-[11px] text-slate-500 mt-1">لو سبتها تلقائي، الحالة بتتقرأ من كلام المواصفات (معفي / عليه ضريبة)، ولو مفيش كلام تبقى غير مؤكدة.</p>
               </div>
 
               {isAdmin && (
