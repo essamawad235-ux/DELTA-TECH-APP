@@ -495,6 +495,51 @@ const TAX_BADGE_STATUS = {
 const TAX_TOKEN_LABEL = { paid: "مدفوعة", unpaid: "غير مدفوعة", unknown: "غير مؤكدة" };
 // تظهر شارة الضريبة على الموبايلات بس — هي اللي عليها رسوم الاستيراد
 const showsTaxStatus = (item) => (item?.deviceType || "موبايل") === "موبايل";
+
+// مبالغ الضريبة المنشورة لكل موديل بالجنيه — بس للموديلات اللي رقمها متطابق في مصدرين منشورين (13–17).
+// اللي مصدر واحد بس عنده رقمه (11، 12، 13 برو/ميني، 14 برو، 18 والأير) مبيتعرضش ليه رقم خالص.
+const TAX_AMOUNT_BY_MODEL = {
+  "13": 9117,
+  "13 pro max": 15515,
+  "14": 13681,
+  "14 plus": 14768,
+  "14 pro max": 20044,
+  "15": 14748,
+  "15 plus": 16598,
+  "15 pro": 19945,
+  "15 pro max": 23095,
+  "16": 17400,
+  "16 plus": 18705,
+  "16 pro": 21757,
+  "16 pro max": 25935,
+  "17": 18135,
+  "air": 24408,
+  "17 pro": 26303,
+  "17 pro max": 31228,
+};
+const taxAmountFor = (item) => {
+  if (!showsTaxStatus(item)) return null;
+  const raw = String(item?.deviceName || "")
+    .toLowerCase()
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/ابل|ايفون|iphone|apple/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const m = raw.match(/(^|[^a-z0-9])(1[1-8])(?![0-9])/);
+  if (!m) return /\bair\b/.test(raw) ? TAX_AMOUNT_BY_MODEL.air : null;
+  const after = raw.slice(m.index + m[0].length);
+  const variant = /pro\s*max/.test(after)
+    ? "pro max"
+    : /\bpro\b/.test(after)
+    ? "pro"
+    : /\bplus\b/.test(after)
+    ? "plus"
+    : /\bmini\b/.test(after)
+    ? "mini"
+    : "";
+  const key = variant ? `${m[2]} ${variant}` : m[2];
+  return TAX_AMOUNT_BY_MODEL[key] || null;
+};
 const stripTaxToken = (specs) =>
   String(specs || "")
     .replace(/(?:^|[،,])\s*الضريبة\s*:\s*(?:غير\s*مدفوعة|غير\s*مؤكدة|مدفوعة)\s*/g, "،")
@@ -522,6 +567,7 @@ const DeviceCard = ({ item, isFocused }) => {
   const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
   const allBadges = parseSpecs(item.specs);
   const taxStatus = allBadges.map((x) => TAX_BADGE_STATUS[x.label]).find(Boolean) || "unknown";
+  const taxAmount = taxAmountFor(item);
   const badges = allBadges.filter((x) => !TAX_BADGE_STATUS[x.label]);
   const shown = open ? badges : badges.slice(0, MAX_BADGES);
   const hidden = badges.length - shown.length;
@@ -588,13 +634,21 @@ const DeviceCard = ({ item, isFocused }) => {
           )}
         </div>
         {showsTaxStatus(item) && (
-          <div className="mt-1.5">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1">
             <span
               className={`inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border ${TONE_CLASS[TAX_STATUS_TONE[taxStatus]] || TONE_CLASS.neutral}`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
               {TAX_STATUS_LABEL[taxStatus]}
             </span>
+            {taxAmount ? (
+              <span
+                title="مبلغ تقديري من جداول منشورة، مش الرقم الرسمي. الرقم الملزم بيطلع من تطبيق تليفوني برقم IMEI."
+                className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.07] text-slate-200 whitespace-nowrap"
+              >
+                ضريبة تقريبية <span dir="ltr">{taxAmount.toLocaleString()}</span> ج.م
+              </span>
+            ) : null}
           </div>
         )}
       </div>
@@ -1801,7 +1855,7 @@ export default function App() {
             </div>
           ) : (
             <>
-            <p className="text-[11px] text-slate-500 mb-2">حالة ضريبة كل موبايل مكتوبة على الكارت: مدفوعة، غير مدفوعة، أو غير مؤكدة. أكّدها معانا على واتساب قبل الشراء.</p>
+            <p className="text-[11px] text-slate-500 mb-2">حالة ضريبة كل موبايل مكتوبة على الكارت: مدفوعة، غير مدفوعة، أو غير مؤكدة. ومبلغ الضريبة اللي جنبها تقريبي من جداول منشورة، والرقم الملزم بيطلع من تطبيق «تليفوني» برقم IMEI. أكّدها معانا على واتساب قبل الشراء.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
               {customerDevices.map((item) => (
                 <DeviceCard key={item.id} item={item} isFocused={item.id === focusedDeviceId} />
