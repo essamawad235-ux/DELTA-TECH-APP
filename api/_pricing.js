@@ -100,7 +100,8 @@ function price(q) {
   if (high < low + 300) high = low + 300;
 
   if (q.battery < 70) notes.push('low_battery');
-  if (flags.length) notes.push('inspect');
+  // A replaced part or an open defect is checked at the counter; a missing box is not.
+  if (q.screen || q.back || q.faceId || q.defect) notes.push('inspect');
 
   return {
     status: 'ok',
