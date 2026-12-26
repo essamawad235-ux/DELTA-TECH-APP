@@ -336,30 +336,6 @@ const fetchCatalogSnapshotREST = async () => {
   return list;
 };
 
-// الـ 20 جهاز المسحوبين من شيت Hessabat_ElAgheza_Abdo مع تحديد النوع
-const GOOGLE_SHEETS_DEVICES = [
-  { deviceName: "13 pro max", deviceType: "موبايل", buyPrice: 29000, expectedSellPrice: 34000, sellPrice: 34000, status: "مباع", imei: "350000000000001", specs: "مستعمل - حالة ممتازة", accessories: "", notes: "" },
-  { deviceName: "TAB A6", deviceType: "تابلت", buyPrice: 2000, expectedSellPrice: 2800, sellPrice: 0, status: "متاح", imei: "350000000000002", specs: "تابلت - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "13 pro max", deviceType: "موبايل", buyPrice: 17300, expectedSellPrice: 21500, sellPrice: 0, status: "متاح", imei: "350000000000003", specs: "مستعمل - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "ip 7 p", deviceType: "موبايل", buyPrice: 2800, expectedSellPrice: 3800, sellPrice: 0, status: "متاح", imei: "350000000000004", specs: "مستعمل - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "ipad mini 1", deviceType: "تابلت", buyPrice: 1000, expectedSellPrice: 1600, sellPrice: 0, status: "متاح", imei: "350000000000005", specs: "آيباد ميني - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "ps4", deviceType: "بلايستيشن", buyPrice: 3700, expectedSellPrice: 5200, sellPrice: 0, status: "متاح", imei: "PS4-000006", specs: "بلايستيشن 4", accessories: "", notes: "" },
-  { deviceName: "xmax", deviceType: "موبايل", buyPrice: 7700, expectedSellPrice: 8500, sellPrice: 8500, status: "مباع", imei: "350000000000007", specs: "مستعمل - حالة ممتازة", accessories: "", notes: "" },
-  { deviceName: "ps4", deviceType: "بلايستيشن", buyPrice: 7500, expectedSellPrice: 10000, sellPrice: 10000, status: "مباع", imei: "PS4-000008", specs: "بلايستيشن 4", accessories: "", notes: "" },
-  { deviceName: "Tab a7", deviceType: "تابلت", buyPrice: 3100, expectedSellPrice: 4200, sellPrice: 0, status: "متاح", imei: "350000000000009", specs: "تابلت - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "A17", deviceType: "موبايل", buyPrice: 8300, expectedSellPrice: 9850, sellPrice: 9850, status: "مباع", imei: "350000000000010", specs: "مستعمل - حالة ممتازة", accessories: "", notes: "" },
-  { deviceName: "Xr", deviceType: "موبايل", buyPrice: 5500, expectedSellPrice: 6000, sellPrice: 6000, status: "مباع", imei: "350000000000011", specs: "مستعمل - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "Ps3", deviceType: "بلايستيشن", buyPrice: 1500, expectedSellPrice: 2300, sellPrice: 0, status: "متاح", imei: "PS3-000012", specs: "بلايستيشن 3", accessories: "", notes: "" },
-  { deviceName: "ip 14 pro max", deviceType: "موبايل", buyPrice: 32700, expectedSellPrice: 37000, sellPrice: 0, status: "متاح", imei: "350000000000013", specs: "مستعمل - حالة ممتازة", accessories: "", notes: "" },
-  { deviceName: "ip 13", deviceType: "موبايل", buyPrice: 20000, expectedSellPrice: 23500, sellPrice: 0, status: "متاح", imei: "350000000000014", specs: "مستعمل - حالة ممتازة", accessories: "", notes: "" },
-  { deviceName: "ip 11", deviceType: "موبايل", buyPrice: 10500, expectedSellPrice: 11500, sellPrice: 11500, status: "مباع", imei: "350000000000015", specs: "مستعمل - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "ip 11", deviceType: "موبايل", buyPrice: 9500, expectedSellPrice: 12000, sellPrice: 0, status: "متاح", imei: "350000000000016", specs: "مستعمل - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "ip 12", deviceType: "موبايل", buyPrice: 8500, expectedSellPrice: 11500, sellPrice: 11500, status: "مباع", imei: "350000000000017", specs: "مستعمل - حالة ممتازة", accessories: "", notes: "" },
-  { deviceName: "IP11", deviceType: "موبايل", buyPrice: 11500, expectedSellPrice: 13500, sellPrice: 0, status: "متاح", imei: "350000000000018", specs: "مستعمل - حالة ممتازة", accessories: "", notes: "" },
-  { deviceName: "IP 13 PRO MAX", deviceType: "موبايل", buyPrice: 16000, expectedSellPrice: 20500, sellPrice: 0, status: "متاح", imei: "350000000000019", specs: "مستعمل - حالة جيدة", accessories: "", notes: "" },
-  { deviceName: "A50", deviceType: "موبايل", buyPrice: 1500, expectedSellPrice: 2400, sellPrice: 0, status: "متاح", imei: "350000000000020", specs: "مستعمل - حالة جيدة", accessories: "", notes: "" },
-];
-
 // أيقونات SVG مدمجة
 const IconPhone = ({ className = "w-6 h-6" }) => (
   <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -485,7 +461,10 @@ const DeviceCard = ({ item, isFocused }) => {
   const deviceColor = getDeviceColor(item);
   const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
   const badges = parseSpecs(item.specs);
-  const shown = open ? badges : badges.slice(0, MAX_BADGES);
+  // البطارية بتفضل ظاهرة دايمًا: وحدتين بنفس الاسم والسعة بيفرقوا بيها
+  const batteryBadge = badges.find((b) => /^بطارية/.test(b.label));
+  const ordered = batteryBadge ? [batteryBadge, ...badges.filter((b) => b !== batteryBadge)] : badges;
+  const shown = open ? ordered : ordered.slice(0, MAX_BADGES);
   const hidden = badges.length - shown.length;
   const waText = encodeURIComponent(
     `مرحباً ${SHOP_INFO.name}، كنت أستفسر عن جهاز: ${item.deviceName}${item.specs ? ` (${item.specs})` : ""}${displayPrice > 0 ? ` بسعر ${displayPrice.toLocaleString()} ج.م` : " وعايز أعرف السعر"}`
@@ -507,16 +486,17 @@ const DeviceCard = ({ item, isFocused }) => {
           >
             {deviceDisplayName}
           </h3>
-          {deviceColor && (
-            <span
-              className="inline-block w-3.5 h-3.5 rounded-full border border-white/40 flex-shrink-0"
-              style={{ backgroundColor: deviceColor.hex }}
-              title={`اللون: ${deviceColor.label}`}
-              aria-label={`اللون: ${deviceColor.label}`}
-            />
-          )}
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-1">
+          {deviceColor && (
+            <span
+              className="inline-flex items-center gap-1 text-[10px] font-semibold leading-4 px-1.5 py-0.5 rounded-md border border-white/15 bg-white/[0.06] text-slate-300 whitespace-nowrap"
+              title={`اللون: ${deviceColor.label}`}
+            >
+              <span className="inline-block w-2.5 h-2.5 rounded-full border border-white/40" style={{ backgroundColor: deviceColor.hex }} />
+              {deviceColor.label}
+            </span>
+          )}
           {shown.length === 0 && (
             <span className="text-[10px] font-semibold leading-4 px-1.5 py-0.5 rounded-md border bg-white/[0.07] text-slate-300 border-white/10">
               متوفر بالفرع
@@ -609,6 +589,16 @@ export default function App() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const isStaff = Boolean(user);
+
+  // رابط غلط: منعرضش الكتالوج كأنه هو الصفحة المطلوبة
+  const notFoundPath = useMemo(() => {
+    try {
+      const p = window.location.pathname.replace(/\/+$/, "") || "/";
+      return p !== "/" && p !== "/index.html" && !/^\/phones\//.test(p);
+    } catch {
+      return false;
+    }
+  }, []);
 
   const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
@@ -1051,54 +1041,6 @@ export default function App() {
     }
   };
 
-  // رفع بيانات الـ 20 جهاز من شيت الحسابات
-  const handleSyncGoogleSheetData = async () => {
-    if (!isAdmin) return;
-    if (!window.confirm(`هل تريد استيراد الـ ${GOOGLE_SHEETS_DEVICES.length} جهاز من شيت الحسابات الآن؟`)) {
-      return;
-    }
-
-    setImporting(true);
-    try {
-      const batch = writeBatch(db);
-      const colRef = collection(db, "artifacts", appId, "public", "data", "devices");
-
-      GOOGLE_SHEETS_DEVICES.forEach((item, index) => {
-        const newDocRef = doc(colRef);
-        if ((item.status || "متاح") === "متاح") {
-          batch.set(
-            doc(db, "artifacts", appId, "public", "data", "public_catalog", newDocRef.id),
-            toPublicCatalogDoc({ ...item, status: "متاح", orderIndex: index + 1 })
-          );
-        }
-        batch.set(newDocRef, {
-          orderIndex: index + 1,
-          deviceName: item.deviceName,
-          deviceType: item.deviceType || "موبايل",
-          specs: item.specs || "",
-          imei: item.imei || "",
-          buyPrice: item.buyPrice || 0,
-          expectedSellPrice: item.expectedSellPrice || 0,
-          sellPrice: item.sellPrice || 0,
-          status: item.status || "متاح",
-          clientOrSupplier: "عبدو",
-          accessories: item.accessories || "",
-          notes: item.notes || "",
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      });
-
-      await batch.commit();
-      await recordAuditLog("استيراد شيت الحسابات", `${GOOGLE_SHEETS_DEVICES.length} جهاز`, "Hessabat_ElAgheza_Abdo");
-      alert(`تم رفع ${GOOGLE_SHEETS_DEVICES.length} جهاز بنجاح!`);
-    } catch (err) {
-      console.error("Sync error:", err);
-      alert("حدث خطأ أثناء رفع البيانات. تأكد من إعدادات Firestore Rules.");
-    } finally {
-      setImporting(false);
-    }
-  };
 
   // استيراد CSV
   const handleCSVImport = async (e) => {
@@ -1611,6 +1553,14 @@ export default function App() {
         </header>
 
         <Hero devices={devices} />
+        <Hero />
+        {notFoundPath && (
+          <div className="max-w-6xl mx-auto px-4 pt-6">
+            <div className="bg-amber-500/10 border border-amber-500/30 text-amber-100 rounded-2xl px-4 py-3 text-sm">
+              الرابط اللي فتحته مش موجود عندنا. دي الأجهزة المتاحة دلوقتي في المحل، ولو بتدور على جهاز معين ابعتهولنا على واتساب.
+            </div>
+          </div>
+        )}
         <main className="max-w-6xl mx-auto px-4 py-10 space-y-8">
           <div id="devices" style={{ scrollMarginTop: 90 }} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
@@ -1754,7 +1704,24 @@ export default function App() {
           </div>
 
           {dataLoading ? (
-            <div className="py-12 text-center text-slate-400 text-sm">جاري تحميل الأجهزة المتاحة...</div>
+            <div className="space-y-3">
+              <p className="sr-only">جاري تحميل الأجهزة المتاحة...</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3" aria-hidden="true">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 animate-pulse">
+                    <div className="h-4 w-2/3 rounded bg-white/10" />
+                    <div className="mt-2 flex gap-1">
+                      <div className="h-3.5 w-14 rounded bg-white/10" />
+                      <div className="h-3.5 w-10 rounded bg-white/10" />
+                    </div>
+                    <div className="mt-3 flex items-center justify-between">
+                      <div className="h-4 w-16 rounded bg-white/10" />
+                      <div className="h-6 w-24 rounded bg-white/10" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : customerDevices.length === 0 && errorMsg === "pubdown" ? (
             <div className="bg-amber-400/10 border border-amber-300/30 rounded-3xl py-10 px-4 text-center text-amber-100 text-sm space-y-4">
               <p>قائمة الأجهزة المستعملة مش بتظهر دلوقتي بسبب ضغط على الموقع، وبترجع تلقائياً قريب.</p>
@@ -1916,17 +1883,6 @@ export default function App() {
                   سجل الرقابة ({auditLogs.length})
                 </button>
               </div>
-            )}
-
-            {isAdmin && devices.length === 0 && (
-              <button
-                onClick={handleSyncGoogleSheetData}
-                disabled={importing}
-                className="flex items-center gap-2 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition"
-              >
-                <IconDatabase className="w-4 h-4" />
-                <span>{importing ? "جاري الرفع..." : "استيراد داتا الشيت (20 جهاز)"}</span>
-              </button>
             )}
 
             <button
