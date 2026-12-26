@@ -85,23 +85,26 @@ module.exports = async (req, res) => {
     return res.status(400).json({ status: 'error', message: 'invalid' });
   }
 
-  if (q.defect) return res.status(200).json({ status: 'inspection', reason: 'defect' });
-  if (q.screen) return res.status(200).json({ status: 'inspection', reason: 'screen' });
-  if (q.back) return res.status(200).json({ status: 'inspection', reason: 'back' });
-  if (q.noBox) return res.status(200).json({ status: 'inspection', reason: 'box' });
-  if (q.tax === 'unknown') return res.status(200).json({ status: 'inspection', reason: 'tax' });
+  // كل رد بيخرج من هنا، ووضع التجربة (?demo=1) بياخد علامة إن الرقم مش عرض حقيقي
+  const answer = (out) => res.status(200).json({ ...out, ...(b.demo === true ? { demo: true } : {}) });
+
+  if (q.defect) return answer({ status: 'inspection', reason: 'defect' });
+  if (q.screen) return answer({ status: 'inspection', reason: 'screen' });
+  if (q.back) return answer({ status: 'inspection', reason: 'back' });
+  if (q.noBox) return answer({ status: 'inspection', reason: 'box' });
+  if (q.tax === 'unknown') return answer({ status: 'inspection', reason: 'tax' });
 
   const bands = parseBands();
   if (bands) {
     const hit = bands.find((x) => normModel(x.model) === q.model && x.storage === q.storage && x.tax === q.tax &&
       q.battery >= x.minBattery && q.battery <= x.maxBattery);
-    if (hit) return res.status(200).json({ status: 'ok', low: hit.low, high: hit.high, pilot: true });
+    if (hit) return answer({ status: 'ok', low: hit.low, high: hit.high, pilot: true });
   }
   try {
     const derived = await deriveRange(q);
-    if (derived) return res.status(200).json({ status: 'ok', low: derived.low, high: derived.high, derived: true });
+    if (derived) return answer({ status: 'ok', low: derived.low, high: derived.high, derived: true });
   } catch (e) { /* fall through to inspection */ }
-  return res.status(200).json({ status: 'inspection', reason: 'nomatch' });
+  return answer({ status: 'inspection', reason: 'nomatch' });
 };
 
 function safeJson(s) {
