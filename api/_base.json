@@ -58,22 +58,22 @@
    "src": "ladder"
   },
   "iPhone 11 Pro Max|64|exempt": {
-   "base": 15500,
-   "n": 0,
-   "src": "ladder"
+   "base": 18500,
+   "n": 1,
+   "src": "data1"
   },
   "iPhone 11 Pro Max|64|taxed": {
-   "base": 11500,
+   "base": 14000,
    "n": 0,
    "src": "ladder"
   },
   "iPhone 11 Pro Max|256|exempt": {
-   "base": 19000,
-   "n": 0,
-   "src": "ladder"
+   "base": 21000,
+   "n": 1,
+   "src": "data1"
   },
   "iPhone 11 Pro Max|256|taxed": {
-   "base": 14000,
+   "base": 16000,
    "n": 0,
    "src": "ladder"
   },
