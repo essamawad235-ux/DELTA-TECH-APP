@@ -1606,7 +1606,7 @@ export default function App() {
           </div>
         </header>
 
-        <Hero />
+        <Hero devices={devices} />
         <main className="max-w-6xl mx-auto px-4 py-10 space-y-8">
           <div id="devices" style={{ scrollMarginTop: 90 }} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
