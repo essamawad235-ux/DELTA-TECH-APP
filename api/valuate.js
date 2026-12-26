@@ -100,9 +100,10 @@ module.exports = async (req, res) => {
     at: new Date().toISOString(),
     source: 'valuation-form',
   };
+  // كل رد بيخرج من هنا: بيسجل الطلب، ووضع التجربة (?demo=1) بياخد علامة إن الرقم مش عرض حقيقي
   const answer = async (out) => {
     const stored = await saveLead({ ...lead, status: out.status, low: out.low || 0, high: out.high || 0, reason: out.reason || '' });
-    return res.status(200).json({ ...out, stored });
+    return res.status(200).json({ ...out, stored, ...(b.demo === true ? { demo: true } : {}) });
   };
 
   if (q.defect) return answer({ status: 'inspection', reason: 'defect' });
