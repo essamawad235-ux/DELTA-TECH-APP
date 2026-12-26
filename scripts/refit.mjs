@@ -18,11 +18,13 @@ const BAT_REF = 90, BAT_STEP = 0.006;
 const batFactor = (b) => 1 + BAT_STEP * Math.max(-15, Math.min(8, (b == null ? 88 : b) - BAT_REF));
 
 function modelOf(name) {
-  const m = String(name).toLowerCase().match(/iphone\s*(air|x[sr]?|se|\d{1,2})\s*(pro max|pro|plus|mini)?/);
+  const m = String(name).toLowerCase().match(/iphone\s*(air|x[sr]?|se|\d{1,2})\s*(pro max|pro|plus|max|mini)?/);
   if (!m) return null;
   const gen = m[1], suf = m[2] || '';
   if (gen === 'air') return 'iPhone Air';
-  if (['x', 'xs', 'xr', 'se'].includes(gen)) return 'iPhone ' + gen.toUpperCase();
+  // "XS Max" carries its own name: without the max suffix an XS Max row reads as an XS,
+  // which is exactly how that catalog row looked mislabelled.
+  if (['x', 'xs', 'xr', 'se'].includes(gen)) return 'iPhone ' + gen.toUpperCase() + (suf === 'max' ? ' Max' : '');
   return 'iPhone ' + gen + (suf ? ' ' + suf.replace(/\b\w/g, (c) => c.toUpperCase()) : '');
 }
 const storageOf = (s) => {

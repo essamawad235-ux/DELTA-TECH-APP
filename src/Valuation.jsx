@@ -3,7 +3,6 @@ import { SiteFooter } from './Hero.jsx';
 
 const WA = '201111860871';
 const FALLBACK = [
-  { model: 'iPhone X', storages: [64, 256] },
   { model: 'iPhone 11', storages: [64, 128, 256] },
   { model: 'iPhone 12', storages: [64, 128, 256] },
   { model: 'iPhone 13', storages: [128, 256, 512] },
@@ -106,7 +105,7 @@ function ValuationForm() {
   return (
     <section id="valuation" style={{ scrollMarginTop: 150 }} className={card}>
       <h2 className="text-2xl font-extrabold text-white mb-1">اعرف سعر جهازك قبل ما تيجي</h2>
-      <p className="text-sm text-slate-400 mb-1">تقييم مبدئي لأي آيفون من X لحد 18، حسب المساحة والضريبة والبطارية والحالة. الرقم ده سعر شراء تقريبي من المحل للجهاز، مش سعر بيعه. السعر النهائي بعد الفحص في الفرع.</p>
+      <p className="text-sm text-slate-400 mb-1">تقييم مبدئي لأي آيفون من 11 لحد 18، حسب المساحة والضريبة والبطارية والحالة. الرقم ده سعر شراء تقريبي من المحل للجهاز، مش سعر بيعه. السعر النهائي بعد الفحص في الفرع.</p>
       {DEMO_UI && <div className={note + ' mb-2 font-bold'}>نسخة تجريبية: أي رقم هنا مش عرض حقيقي ومش معتمد.</div>}
       <form onSubmit={send}>
         <label className={lbl}>الموديل</label>
@@ -177,7 +176,7 @@ function ValuationForm() {
           <a className={btn} href={waAhmed(msg)} target="_blank" rel="noreferrer">بيع أو بدّل على واتساب</a>
         </p>
       )}
-      <p className="text-xs text-slate-400 mt-3">جهازك أندرويد أو موديل أقدم من X؟ <a className="text-emerald-300 font-bold" href={waAhmed('عايز أبيع أو أبدّل جهازي، وده الموديل والحالة: ')} target="_blank" rel="noreferrer">ابعته على واتساب وهنقيّمه بعد الفحص</a>.</p>
+      <p className="text-xs text-slate-400 mt-3">جهازك أندرويد أو موديل أقدم من 11؟ <a className="text-emerald-300 font-bold" href={waAhmed('عايز أبيع أو أبدّل جهازي، وده الموديل والحالة: ')} target="_blank" rel="noreferrer">ابعته على واتساب وهنقيّمه بعد الفحص</a>.</p>
     </section>
   );
 }
