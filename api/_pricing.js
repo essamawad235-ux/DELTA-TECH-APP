@@ -63,41 +63,35 @@ function price(q) {
   if (!ref) return { status: 'inspection', reason: 'nomatch' };
 
   const conf = confidenceOf(ref);
-  const parts = [];
 
-  const midFactor = (BUY_LOW + BUY_HIGH) / 2 - conf.w * 0.75; // where the range sits, for the EGP effect
-  const egp = (factor) => round100(ref.base * midFactor * (factor - 1));
+  // Work in whole pounds and carry the running band through every deduction, so the amount
+  // a customer reads for a deduction is exactly what it removed from the ceiling.
+  const lowF = BUY_LOW - conf.w;
+  const highF = BUY_HIGH - conf.w / 2;
+  const baseLow = round100(ref.base * lowF);
+  const baseHigh = round100(ref.base * highF);
+  let low = baseLow;
+  let high = baseHigh;
+  const parts = [];
+  const apply = (k, factor, extra) => {
+    const nl = Math.round(low * factor);
+    const nh = Math.round(high * factor);
+    parts.push({ k, pct: Math.round((factor - 1) * 1000) / 10, egp: nh - high, egpLow: nl - low, ...extra });
+    low = nl;
+    high = nh;
+  };
 
   // battery
   const delta = clamp(q.battery - BAT_REF, -15, 8);
   const batFactor = 1 + BAT_STEP * delta;
-  if (delta !== 0) {
-    parts.push({ k: 'battery', pct: Math.round((batFactor - 1) * 1000) / 10, battery: q.battery, egp: egp(batFactor) });
-  }
+  if (delta !== 0) apply('battery', batFactor, { battery: q.battery });
 
   // condition
-  const flags = [];
-  if (q.screen) flags.push('screen');
-  if (q.back) flags.push('back');
-  if (q.faceId) flags.push('faceId');
-  if (q.noBox) flags.push('noBox');
-  if (q.defect) flags.push('defect');
-
-  let condFactor = 1;
-  for (const f of flags) {
-    condFactor *= 1 - DEDUCT[f];
-    parts.push({ k: f, pct: -Math.round(DEDUCT[f] * 100), egp: egp(1 - DEDUCT[f]) });
-  }
-
-  const adjusted = ref.base * batFactor * condFactor;
-  const lowF = BUY_LOW - conf.w;
-  const highF = BUY_HIGH - conf.w / 2;
-
-  let low = round100(adjusted * lowF);
-  let high = round100(adjusted * highF);
-  if (high < low) high = low;
-  if (low < 500) low = 500;
-  if (high < low + 300) high = low + 300;
+  if (q.screen) apply('screen', 1 - DEDUCT.screen);
+  if (q.back) apply('back', 1 - DEDUCT.back);
+  if (q.faceId) apply('faceId', 1 - DEDUCT.faceId);
+  if (q.noBox) apply('noBox', 1 - DEDUCT.noBox);
+  if (q.defect) apply('defect', 1 - DEDUCT.defect);
 
   if (q.battery < 70) notes.push('low_battery');
   // A replaced part or an open defect is checked at the counter; a missing box is not.
@@ -106,7 +100,8 @@ function price(q) {
   return {
     status: 'ok',
     low, high,
-    ref: round100(ref.base),
+    baseLow, baseHigh,
+    ref: ref.base,
     conf: conf.key,
     n: conf.n,
     parts,
