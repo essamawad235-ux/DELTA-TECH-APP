@@ -1,20 +1,9 @@
-// Server-side iPhone buy-price estimate. The rule table never leaves the server.
-// Pilot bands come from env VALUATION_PILOT (JSON). When no band matches, ranges are
-// derived from the live supplier used-list (hawarylist.com) at a conservative buy factor.
-const { normModel, normStorage, load } = require('./_hawary');
+// POST /api/valuate - buy-price range for any iPhone the shop takes in.
+// The reference table and the rules stay on the server; the browser only sees the range
+// and the reasons behind it.
+const { price, BASE } = require('./_pricing');
 
-const MODELS = new Set();
-['11', '12', '13', '14', '15', '16', '17', '18'].forEach((n) => ['', ' plus', ' pro', ' pro max', ' mini'].forEach((s) => MODELS.add(n + s)));
-MODELS.add('air');
-const STORAGES = new Set([64, 128, 256, 512, 1024]);
 const hits = new Map();
-
-// Buy-from-customer factor vs the supplier used price, calibrated against the
-// approved pilots (iPhone 13 128: supplier 29,000 -> approved buy 20,000-21,000).
-const BUY_LOW = 0.66;
-const BUY_HIGH = 0.72;
-const BAT_STEP = 0.0075; // per battery point vs the reference unit
-
 function limited(ip) {
   const now = Date.now();
   const arr = (hits.get(ip) || []).filter((t) => now - t < 60000);
@@ -24,84 +13,53 @@ function limited(ip) {
   return arr.length > 12;
 }
 
-// Pilot bands: JSON array in env VALUATION_PILOT, e.g. [{model,storage,tax,minBattery,maxBattery,low,high}].
-function parseBands() {
-  try {
-    const r = JSON.parse(process.env.VALUATION_PILOT || '');
-    if (!Array.isArray(r) || !r.length) return null;
-    const ok = r.every((x) => typeof x.model === 'string' && Number.isFinite(x.storage) && ['exempt', 'taxed'].includes(x.tax) &&
-      Number.isFinite(x.minBattery) && Number.isFinite(x.maxBattery) && Number.isFinite(x.low) && Number.isFinite(x.high) && x.low > 0 && x.high >= x.low);
-    return ok ? r : null;
-  } catch (e) {
-    return null;
-  }
-}
-
-const median = (arr) => arr[Math.floor((arr.length - 1) / 2)];
-const r500 = (n) => Math.round(n / 500) * 500;
-
-// Derive a buy range from the supplier's in-stock used units for the same model/storage.
-// Prefers units with the customer's tax status; battery-adjusts around the reference unit.
-async function deriveRange(q) {
-  const data = await load();
-  if (!data) return null;
-  let units = data.units.filter((u) => u.condition === 'used' && u.inStock && !u.modified &&
-    u.model === q.model && u.storage === q.storage && Number.isFinite(u.price) && u.price > 0);
-  if (!units.length) return null;
-  // same tax status required: never price across tax statuses
-  units = units.filter((u) => u.tax === q.tax);
-  if (!units.length) return null;
-  const price = median(units.map((u) => u.price).sort((a, b) => a - b));
-  const bats = units.filter((u) => Number.isFinite(u.battery)).map((u) => u.battery).sort((a, b) => a - b);
-  const refBat = bats.length ? median(bats) : 90;
-  const delta = Math.max(-15, Math.min(5, q.battery - refBat));
-  const adj = price * (1 + BAT_STEP * delta);
-  const low = r500(adj * BUY_LOW);
-  const high = r500(adj * BUY_HIGH);
-  if (!(low > 0) || high < low) return null;
-  return { low, high };
+const MODELS = new Map();
+for (const k of Object.keys(BASE.entries)) {
+  const [model, storage] = k.split('|');
+  if (!MODELS.has(model)) MODELS.set(model, new Set());
+  MODELS.get(model).add(Number(storage));
 }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+
+  // The form asks for the list once so the picker always matches the table.
+  if (req.method === 'GET') {
+    const models = [...MODELS.entries()].map(([model, storages]) => ({ model, storages: [...storages].sort((a, b) => a - b) }));
+    return res.status(200).json({ status: 'ok', builtAt: BASE.builtAt, models });
+  }
   if (req.method !== 'POST') return res.status(405).json({ status: 'error' });
+
   const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
   if (limited(ip)) return res.status(429).json({ status: 'error', message: 'rate' });
 
   const b = typeof req.body === 'string' ? safeJson(req.body) : req.body;
   if (!b || JSON.stringify(b).length > 1000) return res.status(400).json({ status: 'error' });
-  const q = {
-    model: normModel(b.model),
-    storage: normStorage(String(b.storage).replace(/^(\d+)$/, '$1GB')),
-    tax: b.tax,
-    battery: Math.round(Number(b.battery)),
+
+  const model = String(b.model || '').trim();
+  const storage = Number(b.storage);
+  const battery = Math.round(Number(b.battery));
+  const tax = ['exempt', 'taxed', 'unknown'].includes(b.tax) ? b.tax : null;
+
+  if (!MODELS.has(model) || !MODELS.get(model).has(storage)) {
+    return res.status(400).json({ status: 'error', message: 'model' });
+  }
+  if (!Number.isFinite(battery) || battery < 20 || battery > 100) {
+    return res.status(400).json({ status: 'invalid_battery' });
+  }
+  if (!tax) return res.status(400).json({ status: 'error', message: 'tax' });
+
+  const out = price({
+    model, storage, tax, battery,
     back: b.backReplaced === true,
     screen: b.screenReplaced === true,
     noBox: b.noBox === true,
     defect: b.otherDefect === true,
-  };
-  if (!q.model || !MODELS.has(q.model) || !STORAGES.has(q.storage) || !['exempt', 'taxed', 'unknown'].includes(q.tax) ||
-      !Number.isFinite(q.battery) || q.battery < 50 || q.battery > 100) {
-    return res.status(400).json({ status: 'error', message: 'invalid' });
-  }
+    faceId: b.faceIdBroken === true,
+  });
+  if (out.status !== 'ok') return res.status(200).json(out);
 
-  if (q.defect) return res.status(200).json({ status: 'inspection', reason: 'defect' });
-  if (q.screen) return res.status(200).json({ status: 'inspection', reason: 'screen' });
-  if (q.back) return res.status(200).json({ status: 'inspection', reason: 'back' });
-  if (q.noBox) return res.status(200).json({ status: 'inspection', reason: 'box' });
-  if (q.tax === 'unknown') return res.status(200).json({ status: 'inspection', reason: 'tax' });
-
-  const bands = parseBands();
-  if (bands) {
-    const hit = bands.find((x) => normModel(x.model) === q.model && x.storage === q.storage && x.tax === q.tax &&
-      q.battery >= x.minBattery && q.battery <= x.maxBattery);
-    if (hit) return res.status(200).json({ status: 'ok', low: hit.low, high: hit.high, pilot: true });
-  }
-  try {
-    const derived = await deriveRange(q);
-    if (derived) return res.status(200).json({ status: 'ok', low: derived.low, high: derived.high, derived: true });
-  } catch (e) { /* fall through to inspection */ }
-  return res.status(200).json({ status: 'inspection', reason: 'nomatch' });
+  return res.status(200).json({ ...out, demo: b.demo === true });
 };
 
 function safeJson(s) {

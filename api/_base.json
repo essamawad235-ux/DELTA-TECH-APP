@@ -1,0 +1,790 @@
+{
+ "builtAt": "2026-12-26",
+ "sources": [
+  "hawarylist.com used list",
+  "site catalog snapshot"
+ ],
+ "taxRatio": 0.75,
+ "entries": {
+  "iPhone X|64|exempt": {
+   "base": 5500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone X|64|taxed": {
+   "base": 4000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone X|256|exempt": {
+   "base": 6500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone X|256|taxed": {
+   "base": 5000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XR|64|exempt": {
+   "base": 6500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XR|64|taxed": {
+   "base": 5000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XR|128|exempt": {
+   "base": 7500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XR|128|taxed": {
+   "base": 5500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XS|64|exempt": {
+   "base": 5500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XS|64|taxed": {
+   "base": 4000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XS|256|exempt": {
+   "base": 7000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XS|256|taxed": {
+   "base": 5000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XS Max|64|exempt": {
+   "base": 6500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XS Max|64|taxed": {
+   "base": 5000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XS Max|256|exempt": {
+   "base": 8000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone XS Max|256|taxed": {
+   "base": 6000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11|64|exempt": {
+   "base": 12000,
+   "n": 3,
+   "src": "data"
+  },
+  "iPhone 11|64|taxed": {
+   "base": 9000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11|128|exempt": {
+   "base": 13500,
+   "n": 3,
+   "src": "data"
+  },
+  "iPhone 11|128|taxed": {
+   "base": 10000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11|256|exempt": {
+   "base": 14500,
+   "n": 3,
+   "src": "data"
+  },
+  "iPhone 11|256|taxed": {
+   "base": 11000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11 Pro|64|exempt": {
+   "base": 15000,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 11 Pro|64|taxed": {
+   "base": 11000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11 Pro|256|exempt": {
+   "base": 18500,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 11 Pro|256|taxed": {
+   "base": 14000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11 Pro Max|64|exempt": {
+   "base": 17000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11 Pro Max|64|taxed": {
+   "base": 13000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11 Pro Max|256|exempt": {
+   "base": 21000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 11 Pro Max|256|taxed": {
+   "base": 16000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 mini|64|exempt": {
+   "base": 12000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 mini|64|taxed": {
+   "base": 9000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 mini|128|exempt": {
+   "base": 13500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 mini|128|taxed": {
+   "base": 10000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12|64|exempt": {
+   "base": 14000,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 12|64|taxed": {
+   "base": 10500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12|128|exempt": {
+   "base": 16000,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 12|128|taxed": {
+   "base": 12000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12|256|exempt": {
+   "base": 17500,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 12|256|taxed": {
+   "base": 13000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 Pro|128|exempt": {
+   "base": 18000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 Pro|128|taxed": {
+   "base": 13500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 Pro|256|exempt": {
+   "base": 19500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 Pro|256|taxed": {
+   "base": 14500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 Pro Max|128|exempt": {
+   "base": 20500,
+   "n": 3,
+   "src": "data"
+  },
+  "iPhone 12 Pro Max|128|taxed": {
+   "base": 15500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 12 Pro Max|256|exempt": {
+   "base": 22500,
+   "n": 3,
+   "src": "data"
+  },
+  "iPhone 12 Pro Max|256|taxed": {
+   "base": 17000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 mini|128|exempt": {
+   "base": 23500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 mini|128|taxed": {
+   "base": 17500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 mini|256|exempt": {
+   "base": 25500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 mini|256|taxed": {
+   "base": 19000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13|128|exempt": {
+   "base": 29000,
+   "n": 5,
+   "src": "data"
+  },
+  "iPhone 13|128|taxed": {
+   "base": 22000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13|256|exempt": {
+   "base": 31500,
+   "n": 5,
+   "src": "data"
+  },
+  "iPhone 13|256|taxed": {
+   "base": 23500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13|512|exempt": {
+   "base": 34500,
+   "n": 5,
+   "src": "data"
+  },
+  "iPhone 13|512|taxed": {
+   "base": 26000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 Pro|128|exempt": {
+   "base": 34000,
+   "n": 2,
+   "src": "data"
+  },
+  "iPhone 13 Pro|128|taxed": {
+   "base": 25500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 Pro|256|exempt": {
+   "base": 37000,
+   "n": 2,
+   "src": "data"
+  },
+  "iPhone 13 Pro|256|taxed": {
+   "base": 28000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 Pro Max|128|exempt": {
+   "base": 39000,
+   "n": 2,
+   "src": "data"
+  },
+  "iPhone 13 Pro Max|128|taxed": {
+   "base": 29000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 Pro Max|256|exempt": {
+   "base": 42500,
+   "n": 2,
+   "src": "data"
+  },
+  "iPhone 13 Pro Max|256|taxed": {
+   "base": 32000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 13 Pro Max|512|exempt": {
+   "base": 46500,
+   "n": 2,
+   "src": "data"
+  },
+  "iPhone 13 Pro Max|512|taxed": {
+   "base": 35000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14|128|exempt": {
+   "base": 33000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14|128|taxed": {
+   "base": 25000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14|256|exempt": {
+   "base": 36000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14|256|taxed": {
+   "base": 27000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Plus|128|exempt": {
+   "base": 33500,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 14 Plus|128|taxed": {
+   "base": 25000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Plus|256|exempt": {
+   "base": 36500,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 14 Plus|256|taxed": {
+   "base": 27500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Pro|128|exempt": {
+   "base": 37500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Pro|128|taxed": {
+   "base": 28000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Pro|256|exempt": {
+   "base": 41000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Pro|256|taxed": {
+   "base": 31000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Pro Max|128|exempt": {
+   "base": 44000,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 14 Pro Max|128|taxed": {
+   "base": 33000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Pro Max|256|exempt": {
+   "base": 48000,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 14 Pro Max|256|taxed": {
+   "base": 36000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 14 Pro Max|512|exempt": {
+   "base": 53000,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 14 Pro Max|512|taxed": {
+   "base": 40000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15|128|exempt": {
+   "base": 38500,
+   "n": 2,
+   "src": "data"
+  },
+  "iPhone 15|128|taxed": {
+   "base": 29000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15|256|exempt": {
+   "base": 42000,
+   "n": 2,
+   "src": "data"
+  },
+  "iPhone 15|256|taxed": {
+   "base": 31500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15|512|exempt": {
+   "base": 46000,
+   "n": 2,
+   "src": "data"
+  },
+  "iPhone 15|512|taxed": {
+   "base": 34500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Plus|128|exempt": {
+   "base": 41500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Plus|128|taxed": {
+   "base": 31000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Plus|256|exempt": {
+   "base": 45000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Plus|256|taxed": {
+   "base": 34000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro|128|exempt": {
+   "base": 42000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro|128|taxed": {
+   "base": 31500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro|256|exempt": {
+   "base": 46000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro|256|taxed": {
+   "base": 34500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro|512|exempt": {
+   "base": 50500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro|512|taxed": {
+   "base": 38000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro Max|256|exempt": {
+   "base": 52500,
+   "n": 6,
+   "src": "data"
+  },
+  "iPhone 15 Pro Max|256|taxed": {
+   "base": 39500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro Max|512|exempt": {
+   "base": 58000,
+   "n": 6,
+   "src": "data"
+  },
+  "iPhone 15 Pro Max|512|taxed": {
+   "base": 43500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 15 Pro Max|1024|exempt": {
+   "base": 63500,
+   "n": 6,
+   "src": "data"
+  },
+  "iPhone 15 Pro Max|1024|taxed": {
+   "base": 47500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16|128|exempt": {
+   "base": 42000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16|128|taxed": {
+   "base": 31500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16|256|exempt": {
+   "base": 46000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16|256|taxed": {
+   "base": 34500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16|512|exempt": {
+   "base": 50500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16|512|taxed": {
+   "base": 38000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Plus|128|exempt": {
+   "base": 45000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Plus|128|taxed": {
+   "base": 34000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Plus|256|exempt": {
+   "base": 49000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Plus|256|taxed": {
+   "base": 37000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro|128|exempt": {
+   "base": 47500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro|128|taxed": {
+   "base": 35500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro|256|exempt": {
+   "base": 52000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro|256|taxed": {
+   "base": 39000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro|512|exempt": {
+   "base": 57000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro|512|taxed": {
+   "base": 43000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro Max|256|exempt": {
+   "base": 61500,
+   "n": 25,
+   "src": "data"
+  },
+  "iPhone 16 Pro Max|256|taxed": {
+   "base": 46000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro Max|512|exempt": {
+   "base": 67500,
+   "n": 25,
+   "src": "data"
+  },
+  "iPhone 16 Pro Max|512|taxed": {
+   "base": 50500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 16 Pro Max|1024|exempt": {
+   "base": 74500,
+   "n": 25,
+   "src": "data"
+  },
+  "iPhone 16 Pro Max|1024|taxed": {
+   "base": 56000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 17|256|exempt": {
+   "base": 56500,
+   "n": 10,
+   "src": "data"
+  },
+  "iPhone 17|256|taxed": {
+   "base": 42500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 17|512|exempt": {
+   "base": 62000,
+   "n": 10,
+   "src": "data"
+  },
+  "iPhone 17|512|taxed": {
+   "base": 46500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 17 Pro|256|exempt": {
+   "base": 75500,
+   "n": 4,
+   "src": "data"
+  },
+  "iPhone 17 Pro|256|taxed": {
+   "base": 56500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 17 Pro|512|exempt": {
+   "base": 83000,
+   "n": 4,
+   "src": "data"
+  },
+  "iPhone 17 Pro|512|taxed": {
+   "base": 62000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 17 Pro Max|256|exempt": {
+   "base": 76000,
+   "n": 13,
+   "src": "data"
+  },
+  "iPhone 17 Pro Max|256|taxed": {
+   "base": 57000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 17 Pro Max|512|exempt": {
+   "base": 83500,
+   "n": 13,
+   "src": "data"
+  },
+  "iPhone 17 Pro Max|512|taxed": {
+   "base": 62500,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 17 Pro Max|1024|exempt": {
+   "base": 92000,
+   "n": 13,
+   "src": "data"
+  },
+  "iPhone 17 Pro Max|1024|taxed": {
+   "base": 69000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone Air|256|exempt": {
+   "base": 51000,
+   "n": 8,
+   "src": "data"
+  },
+  "iPhone Air|256|taxed": {
+   "base": 38000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone Air|512|exempt": {
+   "base": 56000,
+   "n": 8,
+   "src": "data"
+  },
+  "iPhone Air|512|taxed": {
+   "base": 42000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 18|256|exempt": {
+   "base": 72000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 18|256|taxed": {
+   "base": 54000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 18 Pro|256|exempt": {
+   "base": 88000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 18 Pro|256|taxed": {
+   "base": 66000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 18 Pro Max|256|exempt": {
+   "base": 110500,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 18 Pro Max|256|taxed": {
+   "base": 83000,
+   "n": 0,
+   "src": "ladder"
+  },
+  "iPhone 18 Pro Max|512|exempt": {
+   "base": 121500,
+   "n": 1,
+   "src": "data1"
+  },
+  "iPhone 18 Pro Max|512|taxed": {
+   "base": 91000,
+   "n": 0,
+   "src": "ladder"
+  }
+ }
+}
