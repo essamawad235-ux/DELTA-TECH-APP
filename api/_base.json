@@ -202,9 +202,9 @@
    "src": "data"
   },
   "iPhone 13|256|taxed": {
-   "base": 23500,
-   "n": 0,
-   "src": "ladder"
+   "base": 23000,
+   "n": 4,
+   "src": "data"
   },
   "iPhone 13|512|exempt": {
    "base": 34500,
@@ -362,9 +362,9 @@
    "src": "data"
   },
   "iPhone 15|128|taxed": {
-   "base": 29000,
-   "n": 0,
-   "src": "ladder"
+   "base": 27000,
+   "n": 4,
+   "src": "data"
   },
   "iPhone 15|256|exempt": {
    "base": 42000,
@@ -472,9 +472,9 @@
    "src": "ladder"
   },
   "iPhone 16|128|taxed": {
-   "base": 31500,
-   "n": 0,
-   "src": "ladder"
+   "base": 30500,
+   "n": 1,
+   "src": "data1"
   },
   "iPhone 16|256|exempt": {
    "base": 46000,
@@ -552,9 +552,9 @@
    "src": "data"
   },
   "iPhone 16 Pro Max|256|taxed": {
-   "base": 46000,
-   "n": 0,
-   "src": "ladder"
+   "base": 50500,
+   "n": 5,
+   "src": "data"
   },
   "iPhone 16 Pro Max|512|exempt": {
    "base": 67500,
@@ -582,9 +582,9 @@
    "src": "data"
   },
   "iPhone 17|256|taxed": {
-   "base": 42500,
-   "n": 0,
-   "src": "ladder"
+   "base": 38500,
+   "n": 4,
+   "src": "data"
   },
   "iPhone 17|512|exempt": {
    "base": 62000,
@@ -622,9 +622,9 @@
    "src": "data"
   },
   "iPhone 17 Pro Max|256|taxed": {
-   "base": 57000,
-   "n": 0,
-   "src": "ladder"
+   "base": 55000,
+   "n": 6,
+   "src": "data"
   },
   "iPhone 17 Pro Max|512|exempt": {
    "base": 83500,
@@ -652,9 +652,9 @@
    "src": "data"
   },
   "iPhone Air|256|taxed": {
-   "base": 38000,
-   "n": 0,
-   "src": "ladder"
+   "base": 34000,
+   "n": 2,
+   "src": "data"
   },
   "iPhone Air|512|exempt": {
    "base": 56000,
