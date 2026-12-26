@@ -571,7 +571,7 @@ const DeviceCard = ({ item, isFocused }) => {
   const deviceColor = getDeviceColor(item);
   const deviceDisplayName = stripDeviceColor(item.deviceName) || item.deviceName;
   const allBadges = parseSpecs(item.specs);
-  const badges = allBadges.filter((x) => x.rank < 69 || x.rank > 71);
+  const badges = allBadges.filter((x) => (x.rank < 69 || x.rank > 71) && x.label !== "وكيل رسمي");
   const brand = brandOf(item);
   const agent = brand ? BRAND_AGENTS[brand] : null;
   const sourceOverride = explicitSource(item.specs);
