@@ -2,6 +2,7 @@ import LOGO from './logo.js';
 import Hero, { Services } from './Hero.jsx';
 import { parseSpecs, TONE_CLASS } from './specs.js';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -634,6 +635,18 @@ export default function App() {
 
   // نافذة فاتورة البيع
   const [invoiceItem, setInvoiceItem] = useState(null);
+
+  // الفاتورة بتترندر في عنصر مستقل على body عشان الطباعة تطلع الفاتورة لوحدها
+  const [printRoot, setPrintRoot] = useState(null);
+  useEffect(() => {
+    const el = document.createElement('div');
+    el.className = 'dt-print-root';
+    document.body.appendChild(el);
+    setPrintRoot(el);
+    return () => {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    };
+  }, []);
 
   // نافذة إضافة / تعديل جهاز
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -2613,9 +2626,9 @@ export default function App() {
       )}
 
       {/* نافذة فاتورة البيع وشروط الضمان (14 يوم وعدم المسؤولية عن الضرائب) */}
-      {invoiceItem && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white text-slate-900 rounded-2xl w-full max-w-xl p-6 md:p-8 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+      {invoiceItem && printRoot && createPortal(
+        <div className="dt-invoice-overlay fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="dt-invoice bg-white text-slate-900 rounded-2xl w-full max-w-xl p-6 md:p-8 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4">
               <div>
                 <h2 className="text-2xl font-extrabold tracking-wide text-slate-950">{SHOP_INFO.name}</h2>
@@ -2672,7 +2685,7 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="flex items-center justify-between pt-2 gap-2">
+            <div className="dt-invoice-actions flex items-center justify-between pt-2 gap-2">
               <button
                 onClick={() => setInvoiceItem(null)}
                 className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold"
@@ -2688,7 +2701,8 @@ export default function App() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        printRoot
       )}
     </div>
   );
