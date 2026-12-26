@@ -1232,6 +1232,9 @@ export default function App() {
       const type = item.deviceType || "موبايل";
       // اللابتوب مش بيظهر في صفحة العملاء خالص (السجلات موجودة في الإدارة)
       if (type === "لابتوب") return false;
+      // جهاز من غير سعر ما يتعرضش للعميل (زي الكارت اللي بياناته ناقصة)، لحد ما السعر يتكتب.
+      // السجل بيفضل في الإدارة زي ما هو، ويرجع للقائمة أول ما يتسعر.
+      if (!Number(item.expectedSellPrice)) return false;
       let matchesType;
       if (typeFilter === "all") matchesType = true;
       else if (typeFilter === "ايفون") matchesType = type === "موبايل" && isIphoneName(item.deviceName);
