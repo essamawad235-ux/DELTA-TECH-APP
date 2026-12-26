@@ -44,7 +44,7 @@ function ValuationForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ model: f.model, storage: f.storage, tax: f.tax, battery: batteryNum, backReplaced: f.back,
-          screenReplaced: f.screen, noBox: f.noBox, otherDefect: f.defect, demo: DEMO_UI }),
+          screenReplaced: f.screen, noBox: f.noBox, otherDefect: f.defect, notes: notesClean, demo: DEMO_UI }),
       });
       setRes(await r.json());
     } catch (err) {
