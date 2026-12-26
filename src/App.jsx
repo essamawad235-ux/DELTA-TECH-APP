@@ -609,6 +609,9 @@ export default function App() {
   // تبويب الإدارة (الأجهزة / سجل الرقابة)
   const [activeTab, setActiveTab] = useState("devices");
 
+  // سجل الرقابة لما الكتابة فيه تفشل (صلاحيات قاعدة البيانات) نقولها للمدير بدل ما نطنّش
+  const [auditBroken, setAuditBroken] = useState(false);
+
   // صندوق رأس المال الأصلي
   const [originalCapital, setOriginalCapital] = useState(DEFAULT_CAPITAL);
   const [isEditingCapital, setIsEditingCapital] = useState(false);
@@ -892,8 +895,10 @@ export default function App() {
         details,
         createdAt: serverTimestamp(),
       });
+      setAuditBroken(false);
     } catch (err) {
       console.error("Audit log error:", err);
+      setAuditBroken(true);
     }
   };
 
@@ -1024,8 +1029,7 @@ export default function App() {
       setIsEditingCapital(false);
     } catch (err) {
       console.error("Error saving capital:", err);
-      setOriginalCapital(newVal);
-      setIsEditingCapital(false);
+      alert("مقدرناش نحفظ رأس المال، فالرقم القديم لسه هو المسجل. جرّب تاني.");
     }
   };
 
@@ -2104,6 +2108,11 @@ export default function App() {
               <h2 className="text-base font-bold text-amber-300">سجل رقابة حركات الموظفين والإدارة</h2>
               <span className="text-xs text-slate-400">آخر {auditLogs.length} حركة</span>
             </div>
+            {auditBroken && (
+              <div className="px-4 py-3 bg-amber-500/10 border-b border-amber-500/30 text-amber-200 text-xs leading-relaxed">
+                سجل الرقابة مش بيحفظ الحركات دلوقتي: قاعدة البيانات بترفض الكتابة. الحركات اللي بتتعمل مش بتتسجل لحد ما الصلاحيات تتظبط، والقائمة الفاضية تحت مش معناها إن مفيش حركات حصلت.
+              </div>
+            )}
             <div className="overflow-x-auto">
               <table className="w-full text-right text-sm">
                 <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800">
