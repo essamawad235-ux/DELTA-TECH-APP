@@ -2,6 +2,7 @@
 // Pilot bands come from env VALUATION_PILOT (JSON). When no band matches, ranges are
 // derived from the live supplier used-list (hawarylist.com) at a conservative buy factor.
 const { normModel, normStorage, load } = require('./_hawary');
+const { saveLead } = require('./_leads');
 
 const MODELS = new Set();
 ['11', '12', '13', '14', '15', '16', '17', '18'].forEach((n) => ['', ' plus', ' pro', ' pro max', ' mini'].forEach((s) => MODELS.add(n + s)));
@@ -69,7 +70,7 @@ module.exports = async (req, res) => {
   if (limited(ip)) return res.status(429).json({ status: 'error', message: 'rate' });
 
   const b = typeof req.body === 'string' ? safeJson(req.body) : req.body;
-  if (!b || JSON.stringify(b).length > 1000) return res.status(400).json({ status: 'error' });
+  if (!b || JSON.stringify(b).length > 1600) return res.status(400).json({ status: 'error' });
   const q = {
     model: normModel(b.model),
     storage: normStorage(String(b.storage).replace(/^(\d+)$/, '$1GB')),
@@ -85,23 +86,42 @@ module.exports = async (req, res) => {
     return res.status(400).json({ status: 'error', message: 'invalid' });
   }
 
-  if (q.defect) return res.status(200).json({ status: 'inspection', reason: 'defect' });
-  if (q.screen) return res.status(200).json({ status: 'inspection', reason: 'screen' });
-  if (q.back) return res.status(200).json({ status: 'inspection', reason: 'back' });
-  if (q.noBox) return res.status(200).json({ status: 'inspection', reason: 'box' });
-  if (q.tax === 'unknown') return res.status(200).json({ status: 'inspection', reason: 'tax' });
+  // كل طلب تقييم بيتسجل عند المحل (موديل، مساحة، بطارية، حالة، والملاحظات) مع الرقم اللي اتعرض عليه.
+  const lead = {
+    model: String(b.model || '').slice(0, 40),
+    storage: q.storage,
+    tax: q.tax,
+    battery: q.battery,
+    backReplaced: q.back,
+    screenReplaced: q.screen,
+    noBox: q.noBox,
+    otherDefect: q.defect,
+    notes: String(b.notes || '').replace(/\s+/g, ' ').trim().slice(0, 500),
+    at: new Date().toISOString(),
+    source: 'valuation-form',
+  };
+  const answer = async (out) => {
+    const stored = await saveLead({ ...lead, status: out.status, low: out.low || 0, high: out.high || 0, reason: out.reason || '' });
+    return res.status(200).json({ ...out, stored });
+  };
+
+  if (q.defect) return answer({ status: 'inspection', reason: 'defect' });
+  if (q.screen) return answer({ status: 'inspection', reason: 'screen' });
+  if (q.back) return answer({ status: 'inspection', reason: 'back' });
+  if (q.noBox) return answer({ status: 'inspection', reason: 'box' });
+  if (q.tax === 'unknown') return answer({ status: 'inspection', reason: 'tax' });
 
   const bands = parseBands();
   if (bands) {
     const hit = bands.find((x) => normModel(x.model) === q.model && x.storage === q.storage && x.tax === q.tax &&
       q.battery >= x.minBattery && q.battery <= x.maxBattery);
-    if (hit) return res.status(200).json({ status: 'ok', low: hit.low, high: hit.high, pilot: true });
+    if (hit) return answer({ status: 'ok', low: hit.low, high: hit.high, pilot: true });
   }
   try {
     const derived = await deriveRange(q);
-    if (derived) return res.status(200).json({ status: 'ok', low: derived.low, high: derived.high, derived: true });
+    if (derived) return answer({ status: 'ok', low: derived.low, high: derived.high, derived: true });
   } catch (e) { /* fall through to inspection */ }
-  return res.status(200).json({ status: 'inspection', reason: 'nomatch' });
+  return answer({ status: 'inspection', reason: 'nomatch' });
 };
 
 function safeJson(s) {
