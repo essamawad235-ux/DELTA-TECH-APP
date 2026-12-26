@@ -493,6 +493,7 @@ const DeviceCard = ({ item, isFocused }) => {
 
   return (
     <div
+      data-device-id={item.id}
       className={`group relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 transition duration-200 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] flex items-stretch gap-2.5 hover:-translate-y-0.5 ${
         isFocused ? "border-cyan-300 ring-2 ring-cyan-400/30" : "border-white/10 hover:border-cyan-300/40"
       }`}
@@ -590,7 +591,11 @@ export default function App() {
   const [focusedDeviceId, setFocusedDeviceId] = useState(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      return params.get("device") || "";
+      const fromQuery = params.get("device");
+      if (fromQuery) return fromQuery;
+      // لينك جهاز ثابت من صفحة /phones/<id>-<slug>
+      const fromPath = window.location.pathname.match(/^\/phones\/([A-Za-z0-9]+)(?:-|$)/);
+      return fromPath ? fromPath[1] : "";
     } catch {
       return "";
     }
@@ -1367,6 +1372,13 @@ export default function App() {
     return !found || found.status !== "متاح";
   }, [focusedDeviceId, devices, dataLoading]);
 
+  // لينك جهاز (/phones/...) يودّي على كارت الجهاز نفسه بعد ما القائمة تحمّل
+  useEffect(() => {
+    if (dataLoading || !focusedDeviceId) return;
+    const el = document.querySelector(`[data-device-id="${focusedDeviceId}"]`);
+    if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "center" });
+  }, [dataLoading, focusedDeviceId, devices.length]);
+
   // الأجهزة للموظفين والإدارة
   const filteredDevices = useMemo(() => {
     return devices.filter((item) => {
@@ -1624,7 +1636,7 @@ export default function App() {
               <button
                 onClick={() => {
                   setFocusedDeviceId("");
-                  window.history.replaceState({}, "", window.location.pathname);
+                  window.history.replaceState({}, "", "/");
                 }}
                 className="text-xs underline font-semibold text-amber-300"
               >
