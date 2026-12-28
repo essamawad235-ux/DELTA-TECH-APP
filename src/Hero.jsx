@@ -29,7 +29,7 @@ const STEPS = [
 
 // كارت «لقطة الأسبوع» بياخد بياناته من الكتالوج نفسه — مفيش سعر مكتوب في الكود.
 // لو الجهاز اتباع أو مش موجود في القائمة، الكارت بيختفي بدل ما يعرض رقم مش في القائمة.
-const FEATURED = { model: /^iphone\s*17\s*$/i, storage: 256, colour: /white|أبيض|ابيض/i, battery: 93, exempt: true };
+const FEATURED = { model: /^iphone\s*17\s*$/i, storage: 256, colour: /white|أبيض|ابيض/i, battery: 92, exempt: true };
 const pickFeatured = (devices) =>
   (devices || []).find((d) => {
     if (!d || d.status !== 'متاح') return false;
