@@ -1,0 +1,9 @@
+{
+    "redirects": [
+          {
+                  "source": "/",
+                  "destination": "https://delta-tech-app.pages.dev/",
+                  "permanent": false
+          }
+    ]
+}
