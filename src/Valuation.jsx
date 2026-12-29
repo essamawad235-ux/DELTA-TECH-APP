@@ -31,7 +31,7 @@ function Check({ checked, onChange, children }) {
 }
 
 function ValuationForm() {
-  const [f, setF] = useState({ model: 'iPhone 13', storage: 128, tax: 'exempt', battery: '', back: false, screen: false, noBox: false, defect: false, blocked: false, notes: '' });
+  const [f, setF] = useState({ model: 'iPhone 13', storage: 128, tax: 'exempt', battery: '', back: false, screen: false, hasBox: false, defect: false, blocked: false, notes: '' });
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k, v) => { setF({ ...f, [k]: v }); setRes(null); };
@@ -47,7 +47,7 @@ function ValuationForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ model: f.model, storage: f.storage, tax: f.tax, battery: batteryNum, backReplaced: f.back,
-          screenReplaced: f.screen, noBox: f.noBox, otherDefect: f.defect, blocked: f.blocked, notes: notesClean, demo: DEMO_UI }),
+          screenReplaced: f.screen, noBox: !f.hasBox, hasBox: f.hasBox, otherDefect: f.defect, blocked: f.blocked, notes: notesClean, demo: DEMO_UI }),
       });
       setRes(await r.json());
     } catch (err) {
@@ -58,7 +58,7 @@ function ValuationForm() {
 
   const batteryNum = Math.min(100, Math.max(50, Math.round(Number(f.battery) || 0)));
   const spec = f.model + ' ' + f.storage + 'GB، ' + (f.tax === 'exempt' ? 'معفي من الضريبة' : f.tax === 'taxed' ? 'عليه ضريبة' : 'الضريبة مش معروفة') + '، بطارية ' + batteryNum + '%' +
-    (f.back ? '، ظهر متغيّر' : '') + (f.screen ? '، شاشة متغيّرة' : '') + (f.noBox ? '، بدون علبة' : '') + (f.defect ? '، فيه عيب' : '');
+    (f.back ? '، ظهر متغيّر' : '') + (f.screen ? '، شاشة متغيّرة' : '') + (f.hasBox ? '، بالكرتونة' : '') + (f.defect ? '، فيه عيب' : '');
   const quote = res && res.status === 'ok' ? 'سعر شراء تقريبي من المحل ' + fmt(res.low) + ' إلى ' + fmt(res.high) + ' ج.م (تجربة محدودة، السعر النهائي بعد الفحص)' : 'محتاج فحص للتقييم';
   const notesClean = String(f.notes || '').replace(/\s+/g, ' ').trim().slice(0, 500);
   const msg = 'عايز أبيع أو أبدّل جهازي:\n' + spec + (notesClean ? '\nملاحظات: ' + notesClean : '') + '\n' + quote;
@@ -93,7 +93,7 @@ function ValuationForm() {
           onChange={(e) => set('battery', e.target.value.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '').slice(0, 3))} />
         <Check checked={f.back} onChange={(v) => set('back', v)}>الظهر متغيّر</Check>
         <Check checked={f.screen} onChange={(v) => set('screen', v)}>الشاشة متغيّرة</Check>
-        <Check checked={f.noBox} onChange={(v) => set('noBox', v)}>من غير علبة</Check>
+        <Check checked={f.hasBox} onChange={(v) => set('hasBox', v)}>معايا الكرتونة والمشتملات</Check>
         <Check checked={f.defect} onChange={(v) => set('defect', v)}>فيه عيب تاني (كاميرا، بصمة الوش، شاحن...)</Check>
         <Check checked={f.blocked} onChange={(v) => set('blocked', v)}>الجهاز مكبوت (مقفول أو محظور)</Check>
         <label className={lbl}>ملاحظات عن الجهاز (اختياري)</label>
@@ -108,7 +108,7 @@ function ValuationForm() {
           {res.demo && <div className={note + ' mb-3 font-bold'}>
             نسخة تجريبية: الأرقام دي مش عرض حقيقي.</div>}
           <div className="text-xl font-bold text-cyan-400">{fmt(res.low)} إلى {fmt(res.high)} ج.م</div>
-          <div className="text-sm text-slate-300 mt-2">{spec}{f.noBox ? '' : '، بالعلبة'}{!f.back && !f.screen && !f.defect ? '، من غير تغيير قطع ولا عيوب معلنة' : ''}</div>
+          <div className="text-sm text-slate-300 mt-2">{spec}{!f.back && !f.screen && !f.defect ? '، من غير تغيير قطع ولا عيوب معلنة' : ''}</div>
           <div className="text-sm text-slate-400 mt-1">ده سعر شراء تقريبي من المحل، مش سعر بيعه. السعر النهائي بعد الفحص في الفرع.</div>
         </div>
       )}
