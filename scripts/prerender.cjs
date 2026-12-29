@@ -232,7 +232,10 @@ async function main() {
     throw new Error('build/index.html not found — run react-scripts build first');
   }
   const { items: all, source } = await loadCatalog();
-  const items = all.filter((i) => i && i.id && i.deviceName && String(i.status || '') === 'متاح');
+  // نفس قاعدة الموقع: الجهاز اللي من غير سعر ما يتعرضش للعميل، حتى في الـ HTML اللي بيقراه جوجل
+  const items = all.filter(
+    (i) => i && i.id && i.deviceName && String(i.status || '') === 'متاح' && Number(i.expectedSellPrice) > 0
+  );
   console.log(`[prerender] catalog: ${items.length} available devices from ${source}`);
 
   if (!items.length) {
@@ -256,7 +259,7 @@ async function main() {
     </main>`;
   const homeHtml = withBody(
     withHead(template, {
-      title: `${SHOP.name} | موبايلات جديدة ومستعملة في الحصري، 6 أكتوبر (${items.length} جهاز متاح)`,
+      title: `${SHOP.name} | موبايلات جديدة ومستعملة في الحصري، 6 أكتوبر`,
       description: `الأجهزة المتاحة في ${SHOP.name}: ${items
         .slice(0, 6)
         .map((i) => `${i.deviceName} ${price(i.expectedSellPrice)} ج.م`)
