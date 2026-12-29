@@ -137,7 +137,23 @@ module.exports = async (req, res) => {
     source: 'valuation-form',
   };
   const answer = async (out) => {
-    const stored = await saveLead({ ...lead, status: out.status, low: out.low || 0, high: out.high || 0, reason: out.reason || '' });
+    const stored = await saveLead({
+      ...lead,
+      status: out.status,
+      low: out.low || 0,
+      high: out.high || 0,
+      reason: out.reason || '',
+      // التفصيل الكامل للحسبة بيقعد في الطلب للإدارة، مش بيتعرض للعميل
+      detail: out.status === 'ok' ? {
+        reason: out.reason,
+        basis: out.basis,
+        confidence: out.confidence,
+        market: out.market,
+        saleLow: out.saleLow,
+        saleHigh: out.saleHigh,
+        source: out.source,
+      } : null,
+    });
     return res.status(200).json({ ...out, stored, ...(b.demo === true ? { demo: true } : {}) });
   };
 
