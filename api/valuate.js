@@ -114,6 +114,7 @@ module.exports = async (req, res) => {
     back: b.backReplaced === true,
     screen: b.screenReplaced === true,
     defect: b.otherDefect === true,
+    blocked: b.blocked === true,
     hasBox: b.noBox === false,
   };
   if (!q.model || !MODELS.has(q.model) || !STORAGES.has(q.storage) || !['exempt', 'taxed', 'unknown'].includes(q.tax) ||
@@ -130,6 +131,7 @@ module.exports = async (req, res) => {
     screenReplaced: q.screen,
     noBox: !q.hasBox,
     otherDefect: q.defect,
+    blocked: q.blocked,
     notes: String(b.notes || '').replace(/\s+/g, ' ').trim().slice(0, 500),
     at: new Date().toISOString(),
     source: 'valuation-form',
@@ -138,6 +140,9 @@ module.exports = async (req, res) => {
     const stored = await saveLead({ ...lead, status: out.status, low: out.low || 0, high: out.high || 0, reason: out.reason || '' });
     return res.status(200).json({ ...out, stored, ...(b.demo === true ? { demo: true } : {}) });
   };
+
+  // المكبوت هو الاستثناء الوحيد المسموح: مفيش سعر، ورسالة واحدة واضحة
+  if (q.blocked) return answer({ status: 'blocked', reason: 'blocked', message: 'الجهاز المكبوت محتاج فحص قبل ما نحدد سعر — كلمنا واتساب' });
 
   return answer(price(q));
 };
