@@ -77,18 +77,21 @@ function price(q) {
     q.tax === 'unknown' ? 'الضريبة مش معروفة — المدى أوسع' : '',
   ].filter(Boolean).join(' · ');
 
+  // التفصيل بيروح للإدارة في الطلب — مش بيرجع في رد الـAPI للعميل
   return {
     status: 'ok',
     low,
     high,
     currency: 'EGP',
-    confidence,
-    reason,
-    market: row.market,
-    saleLow: row.saleLow,
-    saleHigh: row.saleHigh,
-    source: row.source,
-    basis: `أقصى سعر شراء ${egp(row.buy)} ج.م (٨٢٪ من سوق ${egp(row.market)} ج.م)`,
+    detail: {
+      confidence,
+      reason,
+      market: row.market,
+      saleLow: row.saleLow,
+      saleHigh: row.saleHigh,
+      source: row.source,
+      basis: `أقصى سعر شراء ${egp(row.buy)} ج.م (٨٢٪ من سوق ${egp(row.market)} ج.م)`,
+    },
   };
 }
 
@@ -142,19 +145,17 @@ module.exports = async (req, res) => {
       status: out.status,
       low: out.low || 0,
       high: out.high || 0,
-      reason: out.reason || '',
-      // التفصيل الكامل للحسبة بيقعد في الطلب للإدارة، مش بيتعرض للعميل
-      detail: out.status === 'ok' ? {
-        reason: out.reason,
-        basis: out.basis,
-        confidence: out.confidence,
-        market: out.market,
-        saleLow: out.saleLow,
-        saleHigh: out.saleHigh,
-        source: out.source,
-      } : null,
+      reason: (out.detail && out.detail.reason) || out.reason || '',
+      // التفصيل الكامل للحسبة بيقعد في الطلب للإدارة، ومش بيرجع في الرد
+      detail: out.detail || null,
     });
-    return res.status(200).json({ ...out, stored, ...(b.demo === true ? { demo: true } : {}) });
+    const pub = { status: out.status, stored };
+    if (Number.isFinite(out.low)) pub.low = out.low;
+    if (Number.isFinite(out.high)) pub.high = out.high;
+    if (out.currency) pub.currency = out.currency;
+    if (out.message) pub.message = out.message;
+    if (b.demo === true) pub.demo = true;
+    return res.status(200).json(pub);
   };
 
   // المكبوت هو الاستثناء الوحيد المسموح: مفيش سعر، ورسالة واحدة واضحة
