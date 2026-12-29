@@ -118,7 +118,7 @@ module.exports = async (req, res) => {
     screen: b.screenReplaced === true,
     defect: b.otherDefect === true,
     blocked: b.blocked === true,
-    hasBox: b.noBox === false,
+    hasBox: b.hasBox === true || b.noBox === false,
   };
   if (!q.model || !MODELS.has(q.model) || !STORAGES.has(q.storage) || !['exempt', 'taxed', 'unknown'].includes(q.tax) ||
       !Number.isFinite(q.battery) || q.battery < 50 || q.battery > 100) {
