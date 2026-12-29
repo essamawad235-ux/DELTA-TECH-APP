@@ -1,7 +1,8 @@
-// Server-side iPhone buy-price estimate. The rule table never leaves the server.
-// Pilot bands come from env VALUATION_PILOT (JSON). When no band matches, ranges are
-// derived from the live supplier used-list (hawarylist.com) at a conservative buy factor.
-const { normModel, normStorage, load } = require('./_hawary');
+// Server-side iPhone buy-price estimate.
+// كل الأرقام جاية من ملف المكتب: api/valuation-data.json (وسيط إعلانات دوبيزل ٢٩ ديسمبر ٢٠٢٦).
+// أقصى سعر شراء = ٨٢٪ من سعر السوق، والتعديلات (حالة الجهاز ثم البطارية) نِسب على سعر الشراء.
+// الناتج دايمًا مدى + سبب + درجة ثقة. مفيش صفر ومفيش «اتأكد مننا» — الاستثناء الوحيد «مكبوت» = محتاج فحص.
+const DATA = require('./valuation-data.json');
 const { saveLead } = require('./_leads');
 
 const MODELS = new Set();
@@ -10,11 +11,9 @@ MODELS.add('air');
 const STORAGES = new Set([64, 128, 256, 512, 1024]);
 const hits = new Map();
 
-// Buy-from-customer factor vs the supplier used price, calibrated against the
-// approved pilots (iPhone 13 128: supplier 29,000 -> approved buy 20,000-21,000).
-const BUY_LOW = 0.66;
-const BUY_HIGH = 0.72;
-const BAT_STEP = 0.0075; // per battery point vs the reference unit
+const M = DATA.modifiers || {};
+const BASE = new Map();
+for (const row of DATA.base || []) BASE.set(`${String(row.model).toLowerCase()}|${row.storage}`, row);
 
 function limited(ip) {
   const now = Date.now();
@@ -22,49 +21,85 @@ function limited(ip) {
   arr.push(now);
   hits.set(ip, arr);
   if (hits.size > 2000) hits.clear();
-  return arr.length > 12;
+  return arr.length > 20;
 }
 
-// Pilot bands: JSON array in env VALUATION_PILOT, e.g. [{model,storage,tax,minBattery,maxBattery,low,high}].
-function parseBands() {
-  try {
-    const r = JSON.parse(process.env.VALUATION_PILOT || '');
-    if (!Array.isArray(r) || !r.length) return null;
-    const ok = r.every((x) => typeof x.model === 'string' && Number.isFinite(x.storage) && ['exempt', 'taxed'].includes(x.tax) &&
-      Number.isFinite(x.minBattery) && Number.isFinite(x.maxBattery) && Number.isFinite(x.low) && Number.isFinite(x.high) && x.low > 0 && x.high >= x.low);
-    return ok ? r : null;
-  } catch (e) {
-    return null;
-  }
+function normModel(raw) {
+  const s = String(raw || '').toLowerCase().replace(/[`'"]/g, '').replace(/iphone\s*/g, '').replace(/\s+/g, ' ').trim();
+  if (s === 'air') return 'air';
+  const m = s.match(/^(\d{1,2})\s*(plus|pro max|pro|mini)?$/);
+  return m ? m[1] + (m[2] ? ' ' + m[2] : '') : null;
 }
-
-const median = (arr) => arr[Math.floor((arr.length - 1) / 2)];
+function normStorage(raw) {
+  const s = String(raw || '').toUpperCase().replace(/\s/g, '');
+  const m = s.match(/^(\d+)(GB|G|TB|T)?$/);
+  if (!m) return null;
+  return (m[2] || '').startsWith('T') ? Number(m[1]) * 1024 : Number(m[1]);
+}
 const r500 = (n) => Math.round(n / 500) * 500;
+const egp = (n) => Math.round(n).toLocaleString('en-US');
 
-// Derive a buy range from the supplier's in-stock used units for the same model/storage.
-// Prefers units with the customer's tax status; battery-adjusts around the reference unit.
-async function deriveRange(q) {
-  const data = await load();
-  if (!data) return null;
-  let units = data.units.filter((u) => u.condition === 'used' && u.inStock && !u.modified &&
-    u.model === q.model && u.storage === q.storage && Number.isFinite(u.price) && u.price > 0);
-  if (!units.length) return null;
-  // same tax status required: never price across tax statuses
-  units = units.filter((u) => u.tax === q.tax);
-  if (!units.length) return null;
-  const price = median(units.map((u) => u.price).sort((a, b) => a - b));
-  const bats = units.filter((u) => Number.isFinite(u.battery)).map((u) => u.battery).sort((a, b) => a - b);
-  const refBat = bats.length ? median(bats) : 90;
-  const delta = Math.max(-15, Math.min(5, q.battery - refBat));
-  const adj = price * (1 + BAT_STEP * delta);
-  const low = r500(adj * BUY_LOW);
-  const high = r500(adj * BUY_HIGH);
-  if (!(low > 0) || high < low) return null;
-  return { low, high };
+function batteryStep(pct) {
+  const steps = (M.battery || []).slice().sort((a, b) => b.min - a.min);
+  for (const s of steps) if (pct >= s.min) return s;
+  return steps.length ? steps[steps.length - 1] : { min: 0, pct: 0 };
+}
+
+function price(q) {
+  const row = BASE.get(`${q.model}|${q.storage}`);
+  if (!row) return { status: 'inspection', reason: 'nomatch' };
+  const notes = [];
+  let factor = 1;
+
+  // ١) حالة الجهاز الأول
+  if (q.screen) { factor *= 1 + (M.screenCopy || -0.12); notes.push(`شاشة متغيرة (${Math.round(-(M.screenCopy || -0.12) * 100)}٪−)`); }
+  if (q.back) { factor *= 1 + (M.batteryReplaced || -0.05); notes.push(`ضهر/بطارية متغيرة (${Math.round(-(M.batteryReplaced || -0.05) * 100)}٪−)`); }
+  if (q.defect) { factor *= 0.92; notes.push('عيب آخر (٨٪− تقديري)'); }
+  if (q.hasBox) { factor *= 1 + (M.box || 0.02); notes.push('بالكرتونة (٢٪+)'); }
+  if (q.tax === 'taxed') { factor *= 1 + (M.noTax || -0.25); notes.push('الرسوم مش مسددة (٢٥٪−)'); }
+
+  // ٢) البطارية بعد الحالة
+  const step = batteryStep(q.battery);
+  if (step.pct) { factor *= 1 + step.pct; notes.push(`بطارية ${q.battery}٪ (${Math.round(-step.pct * 100)}٪−)`); }
+
+  // أعلى سعر شراء مايعديش ٨٢٪ من السوق، ومايعديش سعر البيع المتوقع ÷ ١٫٢ (هامش ٢٠٪ على الأقل)
+  const cap = Math.min(row.market * ((DATA.meta && DATA.meta.buyRatio) || 0.82), (row.saleLow || row.market) / 1.2);
+  const max = Math.min(Math.max(0, row.buy * factor), cap);
+  const spread = (row.derived ? 0.06 : 0.03) + (q.tax === 'unknown' ? 0.05 : 0) + (q.defect ? 0.04 : 0);
+  const high = Math.floor(max / 500) * 500;
+  const low = Math.max(0, Math.min(Math.floor((max * (1 - spread)) / 500) * 500, high - 500));
+  if (!(high > 0) || low >= high) return { status: 'inspection', reason: 'nomatch' };
+
+  const confidence = q.tax === 'unknown' || q.defect ? 'low' : row.derived ? 'medium' : 'high';
+  const reason = [
+    row.derived ? 'السعر مبني على وسيط النسخة × معامل السعة' : 'السعر مبني على إعلانات بنفس السعة',
+    ...notes,
+    q.tax === 'unknown' ? 'الضريبة مش معروفة — المدى أوسع' : '',
+  ].filter(Boolean).join(' · ');
+
+  return {
+    status: 'ok',
+    low,
+    high,
+    currency: 'EGP',
+    confidence,
+    reason,
+    market: row.market,
+    saleLow: row.saleLow,
+    saleHigh: row.saleHigh,
+    source: row.source,
+    basis: `أقصى سعر شراء ${egp(row.buy)} ج.م (٨٢٪ من سوق ${egp(row.market)} ج.م)`,
+  };
 }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET') {
+    const models = {};
+    for (const row of DATA.base || []) (models[row.model] = models[row.model] || []).push(row.storage);
+    Object.keys(models).forEach((k) => models[k].sort((a, b) => a - b));
+    return res.status(200).json({ status: 'ok', models, updated: DATA.meta && DATA.meta.updated, base: (DATA.base || []).length });
+  }
   if (req.method !== 'POST') return res.status(405).json({ status: 'error' });
   const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
   if (limited(ip)) return res.status(429).json({ status: 'error', message: 'rate' });
@@ -73,20 +108,19 @@ module.exports = async (req, res) => {
   if (!b || JSON.stringify(b).length > 1600) return res.status(400).json({ status: 'error' });
   const q = {
     model: normModel(b.model),
-    storage: normStorage(String(b.storage).replace(/^(\d+)$/, '$1GB')),
+    storage: normStorage(b.storage),
     tax: b.tax,
     battery: Math.round(Number(b.battery)),
     back: b.backReplaced === true,
     screen: b.screenReplaced === true,
-    noBox: b.noBox === true,
     defect: b.otherDefect === true,
+    hasBox: b.noBox === false,
   };
   if (!q.model || !MODELS.has(q.model) || !STORAGES.has(q.storage) || !['exempt', 'taxed', 'unknown'].includes(q.tax) ||
       !Number.isFinite(q.battery) || q.battery < 50 || q.battery > 100) {
     return res.status(400).json({ status: 'error', message: 'invalid' });
   }
 
-  // كل طلب تقييم بيتسجل عند المحل (موديل، مساحة، بطارية، حالة، والملاحظات) مع الرقم اللي اتعرض عليه.
   const lead = {
     model: String(b.model || '').slice(0, 40),
     storage: q.storage,
@@ -94,35 +128,18 @@ module.exports = async (req, res) => {
     battery: q.battery,
     backReplaced: q.back,
     screenReplaced: q.screen,
-    noBox: q.noBox,
+    noBox: !q.hasBox,
     otherDefect: q.defect,
     notes: String(b.notes || '').replace(/\s+/g, ' ').trim().slice(0, 500),
     at: new Date().toISOString(),
     source: 'valuation-form',
   };
-  // كل رد بيخرج من هنا: بيسجل الطلب، ووضع التجربة (?demo=1) بياخد علامة إن الرقم مش عرض حقيقي
   const answer = async (out) => {
     const stored = await saveLead({ ...lead, status: out.status, low: out.low || 0, high: out.high || 0, reason: out.reason || '' });
     return res.status(200).json({ ...out, stored, ...(b.demo === true ? { demo: true } : {}) });
   };
 
-  if (q.defect) return answer({ status: 'inspection', reason: 'defect' });
-  if (q.screen) return answer({ status: 'inspection', reason: 'screen' });
-  if (q.back) return answer({ status: 'inspection', reason: 'back' });
-  if (q.noBox) return answer({ status: 'inspection', reason: 'box' });
-  if (q.tax === 'unknown') return answer({ status: 'inspection', reason: 'tax' });
-
-  const bands = parseBands();
-  if (bands) {
-    const hit = bands.find((x) => normModel(x.model) === q.model && x.storage === q.storage && x.tax === q.tax &&
-      q.battery >= x.minBattery && q.battery <= x.maxBattery);
-    if (hit) return answer({ status: 'ok', low: hit.low, high: hit.high, pilot: true });
-  }
-  try {
-    const derived = await deriveRange(q);
-    if (derived) return answer({ status: 'ok', low: derived.low, high: derived.high, derived: true });
-  } catch (e) { /* fall through to inspection */ }
-  return answer({ status: 'inspection', reason: 'nomatch' });
+  return answer(price(q));
 };
 
 function safeJson(s) {
