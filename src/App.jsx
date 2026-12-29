@@ -1,4 +1,5 @@
 import LOGO from './logo.js';
+import TAX_TABLE from './taxTable.json';
 import Hero, { Services } from './Hero.jsx';
 import { parseSpecs, TONE_CLASS } from './specs.js';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -484,12 +485,38 @@ const brandOf = (item) => {
   return detectAndroidBrand(name) || null;
 };
 
-// أعباء استيراد الموبايل في مصر على قيمة الجهاز: ١٠٪ وارد + ٥٪ تنمية + ٥٪ مقابل خدمات NTRA
-// + ١٪ أرباح، ثم ١٤٪ قيمة مضافة على المجموع ≈ ٣٨٫٥٪. الرقم الملزم بيطلع من تطبيق تليفوني بالـIMEI.
-const TAX_RATE = 0.385;
+// ضريبة الاستيراد: جدول الموديلات المنشورة الأول (src/taxTable.json — يتحدّث من غير كود)،
+// ولو الموديل مش في الجدول (١٧، ١٨، الأير...) تبقى ٣٨٫٥٪ من سعر الجهاز بعلامة ≈.
+// الرقم المُلزم دايمًا من تطبيق تليفوني بالـIMEI.
+const TAX_RATE = Number(TAX_TABLE.rate) || 0.385;
+const taxModelKey = (item) => {
+  const raw = String(item?.deviceName || "")
+    .toLowerCase()
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/ابل|ايفون|iphone|apple/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const m = raw.match(/(^|[^a-z0-9])(1[1-9])(?![0-9])/);
+  if (!m) return /\bair\b/.test(raw) ? "air" : "";
+  const after = raw.slice(m.index + m[0].length);
+  const variant = /pro\s*max/.test(after)
+    ? "pro max"
+    : /\bpro\b/.test(after)
+    ? "pro"
+    : /\bplus\b/.test(after)
+    ? "plus"
+    : /\bmini\b/.test(after)
+    ? "mini"
+    : "";
+  return variant ? `${m[2]} ${variant}` : m[2];
+};
 const taxAmountFor = (item) => {
+  const models = TAX_TABLE.models || {};
+  const key = taxModelKey(item);
+  if (key && models[key]) return { amount: Number(models[key]), fromTable: true };
   const price = Number(item?.expectedSellPrice) || 0;
-  return price > 0 ? Math.round(price * TAX_RATE) : 0;
+  if (price <= 0) return null;
+  return { amount: Math.round(price * TAX_RATE), fromTable: false };
 };
 
 // حالة الضريبة لكل جهاز على حدة. اللي مكتوب في مواصفات الجهاز نفسه بيغلب قاعدة الماركة،
@@ -552,7 +579,8 @@ const DeviceCard = ({ item, isFocused }) => {
   const hasAgent = sourceOverride ? sourceOverride === "agent" : Boolean(agent);
   // الضريبة: معفي = «معفي»؛ عليه ضريبة = ٣٨٫٥٪ من سعر الجهاز؛ مش معروفة = تتأكد من تليفوني
   const taxState = showsTaxStatus(item) ? taxStateOf(item, hasAgent, sourceOverride) : null;
-  const taxAmount = taxState === "taxed" && displayPrice > 0 ? Math.round(displayPrice * TAX_RATE) : 0;
+  const tax = taxState === "taxed" ? taxAmountFor(item) : null;
+  const taxAmount = tax ? tax.amount : 0;
   // البطارية بتفضل ظاهرة دايمًا: وحدتين بنفس الاسم والسعة بيفرقوا بيها
   const batteryBadge = badges.find((b) => /^بطارية/.test(b.label));
   const ordered = batteryBadge ? [batteryBadge, ...badges.filter((b) => b !== batteryBadge)] : badges;
@@ -622,47 +650,39 @@ const DeviceCard = ({ item, isFocused }) => {
             </button>
           )}
         </div>
-        {taxState === "exempt" && (
+        {taxState === "exempt" && agent && hasAgent && (sourceOverride === "agent" || !isUsedDevice(item)) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            {agent && hasAgent && (sourceOverride === "agent" || !isUsedDevice(item)) && (
-              <span
-                title="بضاعة وكيل رسمي في مصر، مسجلة وضريبتها مسددة"
-                className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-emerald-300/25 bg-emerald-400/10 text-emerald-200"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-                وكيل رسمي · {agent.name}
-              </span>
-            )}
             <span
-              title="الجهاز معفي من ضريبة الاستيراد"
+              title="بضاعة وكيل رسمي في مصر، مسجلة وضريبتها مسددة"
               className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-emerald-300/25 bg-emerald-400/10 text-emerald-200"
             >
-              ضريبة الاستيراد: معفي
+              <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
+              وكيل رسمي · {agent.name}
             </span>
           </div>
         )}
         {(taxState === "taxed" || taxState === "unknown") && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            {taxState === "taxed" && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-amber-300/30 bg-amber-400/10 text-amber-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-                بدون وكيل
-              </span>
-            )}
             {taxState === "taxed" && taxAmount > 0 ? (
-              <span
-                title="مبلغ تقديري: ٣٨٫٥٪ من سعر الجهاز. الرقم الملزم بيطلع من تطبيق تليفوني برقم IMEI."
-                className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.07] text-slate-200 whitespace-nowrap"
-              >
-                ضريبة الاستيراد ≈ <span dir="ltr">{taxAmount.toLocaleString()}</span> ج.م
-              </span>
+              <>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-amber-300/30 bg-amber-400/10 text-amber-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
+                  بدون وكيل
+                </span>
+                <span
+                  title="مبلغ تقديري: ٣٨٫٥٪ من سعر الجهاز. الرقم الملزم بيطلع من تطبيق تليفوني برقم IMEI."
+                  className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.07] text-slate-200 whitespace-nowrap"
+                >
+                  ضريبة الاستيراد {tax && tax.fromTable ? "" : "≈ "}
+                  <span dir="ltr">{taxAmount.toLocaleString()}</span> ج.م
+                </span>
+              </>
             ) : (
               <span
-                title="مبلغ ضريبة الاستيراد بيتحدد من تطبيق تليفوني برقم IMEI. أكّده على واتساب قبل الشراء."
-                className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-amber-300/40 bg-amber-400/10 text-amber-100"
+                title="حالة ضريبة الاستيراد مش متأكدة عندنا. أكّدها معانا على واتساب قبل الشراء."
+                className="inline-flex items-center text-[10px] font-semibold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.05] text-slate-400"
               >
-                <IconWarning className="w-3 h-3 flex-shrink-0" />
-                الضريبة تتأكد من تليفوني بالـIMEI
+                الضريبة: اتأكد منّا
               </span>
             )}
           </div>
