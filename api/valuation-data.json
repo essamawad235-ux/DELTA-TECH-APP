@@ -1,0 +1,1025 @@
+{
+ "meta": {
+  "updated": "2026-12-29",
+  "source": "دوبيزل — وسيط إعلانات ٢٩ ديسمبر ٢٠٢٦ (ملف المكتب)",
+  "buyRatio": 0.82,
+  "saleMarginMin": 0.2,
+  "saleMarginMax": 0.25
+ },
+ "modifiers": {
+  "battery": [
+   {
+    "min": 100,
+    "pct": 0.0
+   },
+   {
+    "min": 90,
+    "pct": -0.01
+   },
+   {
+    "min": 85,
+    "pct": -0.02
+   },
+   {
+    "min": 80,
+    "pct": -0.04
+   },
+   {
+    "min": 75,
+    "pct": -0.06
+   },
+   {
+    "min": 70,
+    "pct": -0.09
+   },
+   {
+    "min": 65,
+    "pct": -0.12
+   },
+   {
+    "min": 60,
+    "pct": -0.16
+   }
+  ],
+  "box": 0.02,
+  "noTax": -0.25,
+  "screenCopy": -0.12,
+  "screenOriginal": -0.06,
+  "batteryReplaced": -0.05,
+  "scratch": -0.03,
+  "crack": -0.08,
+  "faceId": -0.15
+ },
+ "base": [
+  {
+   "model": "11",
+   "storage": 64,
+   "market": 10800,
+   "buy": 8800,
+   "saleLow": 10600,
+   "saleHigh": 11000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11",
+   "storage": 128,
+   "market": 12500,
+   "buy": 10200,
+   "saleLow": 12200,
+   "saleHigh": 12800,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "11",
+   "storage": 256,
+   "market": 12800,
+   "buy": 10400,
+   "saleLow": 12500,
+   "saleHigh": 13000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11 Pro",
+   "storage": 64,
+   "market": 12200,
+   "buy": 10000,
+   "saleLow": 12000,
+   "saleHigh": 12500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11 Pro",
+   "storage": 128,
+   "market": 13500,
+   "buy": 11000,
+   "saleLow": 13200,
+   "saleHigh": 13800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11 Pro",
+   "storage": 256,
+   "market": 14400,
+   "buy": 11800,
+   "saleLow": 14200,
+   "saleHigh": 14800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11 Pro",
+   "storage": 512,
+   "market": 15800,
+   "buy": 12900,
+   "saleLow": 15500,
+   "saleHigh": 16100,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11 Pro Max",
+   "storage": 64,
+   "market": 14000,
+   "buy": 11400,
+   "saleLow": 13700,
+   "saleHigh": 14200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11 Pro Max",
+   "storage": 128,
+   "market": 15500,
+   "buy": 12700,
+   "saleLow": 15200,
+   "saleHigh": 15900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11 Pro Max",
+   "storage": 256,
+   "market": 16600,
+   "buy": 13600,
+   "saleLow": 16300,
+   "saleHigh": 17000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "11 Pro Max",
+   "storage": 512,
+   "market": 18100,
+   "buy": 14800,
+   "saleLow": 17800,
+   "saleHigh": 18500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12",
+   "storage": 64,
+   "market": 12200,
+   "buy": 10000,
+   "saleLow": 12000,
+   "saleHigh": 12500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12",
+   "storage": 128,
+   "market": 13500,
+   "buy": 11000,
+   "saleLow": 13200,
+   "saleHigh": 13800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12",
+   "storage": 256,
+   "market": 14400,
+   "buy": 11800,
+   "saleLow": 14200,
+   "saleHigh": 14800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 mini",
+   "storage": 64,
+   "market": 10800,
+   "buy": 8800,
+   "saleLow": 10600,
+   "saleHigh": 11000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 mini",
+   "storage": 128,
+   "market": 12000,
+   "buy": 9800,
+   "saleLow": 11800,
+   "saleHigh": 12200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 mini",
+   "storage": 256,
+   "market": 12800,
+   "buy": 10400,
+   "saleLow": 12500,
+   "saleHigh": 13000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 Pro",
+   "storage": 128,
+   "market": 17500,
+   "buy": 14300,
+   "saleLow": 17200,
+   "saleHigh": 17900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 Pro",
+   "storage": 256,
+   "market": 18700,
+   "buy": 15300,
+   "saleLow": 18400,
+   "saleHigh": 19100,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 Pro",
+   "storage": 512,
+   "market": 20500,
+   "buy": 16700,
+   "saleLow": 20000,
+   "saleHigh": 20900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 Pro Max",
+   "storage": 128,
+   "market": 23000,
+   "buy": 18800,
+   "saleLow": 22600,
+   "saleHigh": 23500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 Pro Max",
+   "storage": 256,
+   "market": 24600,
+   "buy": 20100,
+   "saleLow": 24100,
+   "saleHigh": 25100,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "12 Pro Max",
+   "storage": 512,
+   "market": 26900,
+   "buy": 22000,
+   "saleLow": 26400,
+   "saleHigh": 27500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13",
+   "storage": 128,
+   "market": 25000,
+   "buy": 20400,
+   "saleLow": 24500,
+   "saleHigh": 25500,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "13",
+   "storage": 256,
+   "market": 26500,
+   "buy": 21600,
+   "saleLow": 25900,
+   "saleHigh": 27000,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "13",
+   "storage": 512,
+   "market": 25700,
+   "buy": 21000,
+   "saleLow": 25200,
+   "saleHigh": 26200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 mini",
+   "storage": 128,
+   "market": 17800,
+   "buy": 14500,
+   "saleLow": 17400,
+   "saleHigh": 18100,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 mini",
+   "storage": 256,
+   "market": 19000,
+   "buy": 15500,
+   "saleLow": 18600,
+   "saleHigh": 19400,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 mini",
+   "storage": 512,
+   "market": 20800,
+   "buy": 17000,
+   "saleLow": 20400,
+   "saleHigh": 21200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 Pro",
+   "storage": 128,
+   "market": 25000,
+   "buy": 20400,
+   "saleLow": 24500,
+   "saleHigh": 25500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 Pro",
+   "storage": 256,
+   "market": 26800,
+   "buy": 21900,
+   "saleLow": 26300,
+   "saleHigh": 27400,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 Pro",
+   "storage": 512,
+   "market": 29200,
+   "buy": 23800,
+   "saleLow": 28600,
+   "saleHigh": 29800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 Pro",
+   "storage": 1024,
+   "market": 32000,
+   "buy": 26100,
+   "saleLow": 31300,
+   "saleHigh": 32600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 Pro Max",
+   "storage": 128,
+   "market": 33000,
+   "buy": 26900,
+   "saleLow": 32300,
+   "saleHigh": 33600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 Pro Max",
+   "storage": 256,
+   "market": 35300,
+   "buy": 28800,
+   "saleLow": 34600,
+   "saleHigh": 36000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 Pro Max",
+   "storage": 512,
+   "market": 38600,
+   "buy": 31500,
+   "saleLow": 37800,
+   "saleHigh": 39400,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "13 Pro Max",
+   "storage": 1024,
+   "market": 42200,
+   "buy": 34400,
+   "saleLow": 41300,
+   "saleHigh": 43000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14",
+   "storage": 128,
+   "market": 27000,
+   "buy": 22000,
+   "saleLow": 26400,
+   "saleHigh": 27500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14",
+   "storage": 256,
+   "market": 30000,
+   "buy": 24500,
+   "saleLow": 29400,
+   "saleHigh": 30600,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "14",
+   "storage": 512,
+   "market": 31600,
+   "buy": 25800,
+   "saleLow": 31000,
+   "saleHigh": 32200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Plus",
+   "storage": 128,
+   "market": 30500,
+   "buy": 24900,
+   "saleLow": 29900,
+   "saleHigh": 31100,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Plus",
+   "storage": 256,
+   "market": 32600,
+   "buy": 26600,
+   "saleLow": 31900,
+   "saleHigh": 33200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Plus",
+   "storage": 512,
+   "market": 35700,
+   "buy": 29100,
+   "saleLow": 34900,
+   "saleHigh": 36400,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Pro",
+   "storage": 128,
+   "market": 35000,
+   "buy": 28600,
+   "saleLow": 34300,
+   "saleHigh": 35800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Pro",
+   "storage": 256,
+   "market": 37400,
+   "buy": 30500,
+   "saleLow": 36600,
+   "saleHigh": 38100,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Pro",
+   "storage": 512,
+   "market": 41000,
+   "buy": 33500,
+   "saleLow": 40200,
+   "saleHigh": 41900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Pro",
+   "storage": 1024,
+   "market": 44800,
+   "buy": 36600,
+   "saleLow": 43900,
+   "saleHigh": 45800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Pro Max",
+   "storage": 128,
+   "market": 40000,
+   "buy": 32700,
+   "saleLow": 39200,
+   "saleHigh": 40900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Pro Max",
+   "storage": 256,
+   "market": 42800,
+   "buy": 34900,
+   "saleLow": 41900,
+   "saleHigh": 43600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Pro Max",
+   "storage": 512,
+   "market": 46800,
+   "buy": 38200,
+   "saleLow": 45800,
+   "saleHigh": 47800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "14 Pro Max",
+   "storage": 1024,
+   "market": 51200,
+   "buy": 41800,
+   "saleLow": 50200,
+   "saleHigh": 52200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15",
+   "storage": 128,
+   "market": 33000,
+   "buy": 26900,
+   "saleLow": 32300,
+   "saleHigh": 33600,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "15",
+   "storage": 256,
+   "market": 37400,
+   "buy": 30500,
+   "saleLow": 36600,
+   "saleHigh": 38100,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15",
+   "storage": 512,
+   "market": 41000,
+   "buy": 33500,
+   "saleLow": 40200,
+   "saleHigh": 41900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Plus",
+   "storage": 128,
+   "market": 39000,
+   "buy": 31800,
+   "saleLow": 38200,
+   "saleHigh": 39800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Plus",
+   "storage": 256,
+   "market": 41700,
+   "buy": 34000,
+   "saleLow": 40800,
+   "saleHigh": 42500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Plus",
+   "storage": 512,
+   "market": 45600,
+   "buy": 37200,
+   "saleLow": 44600,
+   "saleHigh": 46500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Pro",
+   "storage": 128,
+   "market": 43500,
+   "buy": 35500,
+   "saleLow": 42600,
+   "saleHigh": 44400,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Pro",
+   "storage": 256,
+   "market": 46500,
+   "buy": 38000,
+   "saleLow": 45600,
+   "saleHigh": 47500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Pro",
+   "storage": 512,
+   "market": 50900,
+   "buy": 41600,
+   "saleLow": 49900,
+   "saleHigh": 52000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Pro",
+   "storage": 1024,
+   "market": 55700,
+   "buy": 45500,
+   "saleLow": 54600,
+   "saleHigh": 56900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Pro Max",
+   "storage": 128,
+   "market": 50000,
+   "buy": 40800,
+   "saleLow": 49000,
+   "saleHigh": 51000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Pro Max",
+   "storage": 256,
+   "market": 53500,
+   "buy": 43700,
+   "saleLow": 52400,
+   "saleHigh": 54600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Pro Max",
+   "storage": 512,
+   "market": 58500,
+   "buy": 47800,
+   "saleLow": 57400,
+   "saleHigh": 59800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "15 Pro Max",
+   "storage": 1024,
+   "market": 64000,
+   "buy": 52200,
+   "saleLow": 62600,
+   "saleHigh": 65200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16",
+   "storage": 128,
+   "market": 47000,
+   "buy": 38400,
+   "saleLow": 46100,
+   "saleHigh": 48000,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "16",
+   "storage": 256,
+   "market": 46500,
+   "buy": 38000,
+   "saleLow": 45600,
+   "saleHigh": 47500,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16",
+   "storage": 512,
+   "market": 50900,
+   "buy": 41600,
+   "saleLow": 49900,
+   "saleHigh": 52000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Plus",
+   "storage": 128,
+   "market": 50000,
+   "buy": 40800,
+   "saleLow": 49000,
+   "saleHigh": 51000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Plus",
+   "storage": 256,
+   "market": 53500,
+   "buy": 43700,
+   "saleLow": 52400,
+   "saleHigh": 54600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Plus",
+   "storage": 512,
+   "market": 58500,
+   "buy": 47800,
+   "saleLow": 57400,
+   "saleHigh": 59800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Pro",
+   "storage": 128,
+   "market": 52000,
+   "buy": 42400,
+   "saleLow": 50900,
+   "saleHigh": 53000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Pro",
+   "storage": 256,
+   "market": 55600,
+   "buy": 45400,
+   "saleLow": 54500,
+   "saleHigh": 56800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Pro",
+   "storage": 512,
+   "market": 60800,
+   "buy": 49600,
+   "saleLow": 59500,
+   "saleHigh": 62000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Pro",
+   "storage": 1024,
+   "market": 66600,
+   "buy": 54400,
+   "saleLow": 65300,
+   "saleHigh": 68000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Pro Max",
+   "storage": 128,
+   "market": 62500,
+   "buy": 51000,
+   "saleLow": 61200,
+   "saleHigh": 63800,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Pro Max",
+   "storage": 256,
+   "market": 66900,
+   "buy": 54600,
+   "saleLow": 65500,
+   "saleHigh": 68200,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Pro Max",
+   "storage": 512,
+   "market": 73100,
+   "buy": 59700,
+   "saleLow": 71600,
+   "saleHigh": 74600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "16 Pro Max",
+   "storage": 1024,
+   "market": 80000,
+   "buy": 65300,
+   "saleLow": 78400,
+   "saleHigh": 81600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "17",
+   "storage": 256,
+   "market": 53000,
+   "buy": 43300,
+   "saleLow": 52000,
+   "saleHigh": 54100,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "17",
+   "storage": 512,
+   "market": 64300,
+   "buy": 52500,
+   "saleLow": 63000,
+   "saleHigh": 65600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "17",
+   "storage": 1024,
+   "market": 70400,
+   "buy": 57500,
+   "saleLow": 69000,
+   "saleHigh": 71900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "17 Pro",
+   "storage": 256,
+   "market": 76500,
+   "buy": 62400,
+   "saleLow": 74900,
+   "saleHigh": 78000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "17 Pro",
+   "storage": 512,
+   "market": 83700,
+   "buy": 68300,
+   "saleLow": 82000,
+   "saleHigh": 85400,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "17 Pro",
+   "storage": 1024,
+   "market": 91500,
+   "buy": 74700,
+   "saleLow": 89600,
+   "saleHigh": 93400,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "17 Pro Max",
+   "storage": 256,
+   "market": 80200,
+   "buy": 65500,
+   "saleLow": 78600,
+   "saleHigh": 81900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "17 Pro Max",
+   "storage": 512,
+   "market": 87800,
+   "buy": 71700,
+   "saleLow": 86000,
+   "saleHigh": 89600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "17 Pro Max",
+   "storage": 1024,
+   "market": 96000,
+   "buy": 78400,
+   "saleLow": 94100,
+   "saleHigh": 98000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "18 Plus",
+   "storage": 256,
+   "market": 69000,
+   "buy": 56300,
+   "saleLow": 67600,
+   "saleHigh": 70400,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "18 Plus",
+   "storage": 512,
+   "market": 80700,
+   "buy": 65900,
+   "saleLow": 79100,
+   "saleHigh": 82400,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "18 Plus",
+   "storage": 1024,
+   "market": 88300,
+   "buy": 72100,
+   "saleLow": 86500,
+   "saleHigh": 90100,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "18 Pro",
+   "storage": 256,
+   "market": 80200,
+   "buy": 65500,
+   "saleLow": 78600,
+   "saleHigh": 81900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "18 Pro",
+   "storage": 512,
+   "market": 87800,
+   "buy": 71700,
+   "saleLow": 86000,
+   "saleHigh": 89600,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "18 Pro",
+   "storage": 1024,
+   "market": 96000,
+   "buy": 78400,
+   "saleLow": 94100,
+   "saleHigh": 98000,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  },
+  {
+   "model": "18 Pro Max",
+   "storage": 256,
+   "market": 81000,
+   "buy": 66100,
+   "saleLow": 79300,
+   "saleHigh": 82600,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "18 Pro Max",
+   "storage": 512,
+   "market": 95000,
+   "buy": 77600,
+   "saleLow": 93100,
+   "saleHigh": 97000,
+   "source": "دوبيزل — إعلانات بنفس السعة",
+   "derived": false
+  },
+  {
+   "model": "18 Pro Max",
+   "storage": 1024,
+   "market": 103700,
+   "buy": 84700,
+   "saleLow": 101600,
+   "saleHigh": 105900,
+   "source": "دوبيزل — وسيط النسخة × معامل السعة",
+   "derived": true
+  }
+ ]
+}
