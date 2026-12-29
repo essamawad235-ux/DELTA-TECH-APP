@@ -665,10 +665,6 @@ const DeviceCard = ({ item, isFocused }) => {
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {taxState === "taxed" && taxAmount > 0 ? (
               <>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-amber-300/30 bg-amber-400/10 text-amber-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-                  بدون وكيل
-                </span>
                 <span
                   title="مبلغ تقديري: ٣٨٫٥٪ من سعر الجهاز. الرقم الملزم بيطلع من تطبيق تليفوني برقم IMEI."
                   className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.07] text-slate-200 whitespace-nowrap"
