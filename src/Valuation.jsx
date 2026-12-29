@@ -108,8 +108,6 @@ function ValuationForm() {
           {res.demo && <div className={note + ' mb-3 font-bold'}>
             نسخة تجريبية: الأرقام دي مش عرض حقيقي.</div>}
           <div className="text-xl font-bold text-cyan-400">{fmt(res.low)} إلى {fmt(res.high)} ج.م</div>
-          {res.reason && <div className="text-xs text-cyan-200/80 mt-1">إزاي طلع الرقم: {res.reason}</div>}
-          {res.basis && <div className="text-xs text-slate-500 mt-1">{res.basis}{res.confidence ? ` · الثقة: ${res.confidence === 'high' ? 'عالية' : res.confidence === 'medium' ? 'متوسطة' : 'مقبولة'}` : ''}</div>}
           <div className="text-sm text-slate-300 mt-2">{spec}{f.noBox ? '' : '، بالعلبة'}{!f.back && !f.screen && !f.defect ? '، من غير تغيير قطع ولا عيوب معلنة' : ''}</div>
           <div className="text-sm text-slate-400 mt-1">ده سعر شراء تقريبي من المحل، مش سعر بيعه. السعر النهائي بعد الفحص في الفرع.</div>
         </div>
