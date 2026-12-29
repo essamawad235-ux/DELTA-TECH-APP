@@ -1,4 +1,5 @@
 import LOGO from './logo.js';
+import TAX_TABLE from './taxTable.json';
 import Hero, { Services } from './Hero.jsx';
 import { parseSpecs, TONE_CLASS } from './specs.js';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -452,6 +453,12 @@ const IconWhatsApp = ({ className = "w-4 h-4" }) => (
   </svg>
 );
 
+const IconWarning = ({ className = "w-4 h-4" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2.6 1.4 21h21.2L12 2.6zm0 4.5 7.1 12.4H4.9L12 7.1zm-.95 3.4v4.6h1.9v-4.6h-1.9zm0 5.8v1.9h1.9v-1.9h-1.9z" />
+  </svg>
+);
+
 // كارت الجهاز: سطرين بدل خمسة، والمواصفات شارات منفصلة
 const MAX_BADGES = 5;
 
@@ -478,37 +485,19 @@ const brandOf = (item) => {
   return detectAndroidBrand(name) || null;
 };
 
-// مبالغ الضريبة المنشورة لكل موديل بالجنيه — بس للموديلات اللي رقمها متطابق في مصدرين منشورين (13–17).
-// اللي مصدر واحد بس عنده رقمه (11، 12، 13 برو/ميني، 14 برو، 18 والأير) مبيتعرضش ليه رقم خالص.
-const TAX_AMOUNT_BY_MODEL = {
-  "13": 9117,
-  "13 pro max": 15515,
-  "14": 13681,
-  "14 plus": 14768,
-  "14 pro max": 20044,
-  "15": 14748,
-  "15 plus": 16598,
-  "15 pro": 19945,
-  "15 pro max": 23095,
-  "16": 17400,
-  "16 plus": 18705,
-  "16 pro": 21757,
-  "16 pro max": 25935,
-  "17": 18135,
-  "air": 24408,
-  "17 pro": 26303,
-  "17 pro max": 31228,
-};
-const taxAmountFor = (item) => {
-  if (!showsTaxStatus(item)) return null;
+// ضريبة الاستيراد: جدول الموديلات المنشورة الأول (src/taxTable.json — يتحدّث من غير كود)،
+// ولو الموديل مش في الجدول (١٧، ١٨، الأير...) تبقى ٣٨٫٥٪ من سعر الجهاز بعلامة ≈.
+// الرقم المُلزم دايمًا من تطبيق تليفوني بالـIMEI.
+const TAX_RATE = Number(TAX_TABLE.rate) || 0.385;
+const taxModelKey = (item) => {
   const raw = String(item?.deviceName || "")
     .toLowerCase()
     .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
     .replace(/ابل|ايفون|iphone|apple/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  const m = raw.match(/(^|[^a-z0-9])(1[1-8])(?![0-9])/);
-  if (!m) return /\bair\b/.test(raw) ? TAX_AMOUNT_BY_MODEL.air : null;
+  const m = raw.match(/(^|[^a-z0-9])(1[1-9])(?![0-9])/);
+  if (!m) return /\bair\b/.test(raw) ? "air" : "";
   const after = raw.slice(m.index + m[0].length);
   const variant = /pro\s*max/.test(after)
     ? "pro max"
@@ -519,27 +508,62 @@ const taxAmountFor = (item) => {
     : /\bmini\b/.test(after)
     ? "mini"
     : "";
-  const key = variant ? `${m[2]} ${variant}` : m[2];
-  return TAX_AMOUNT_BY_MODEL[key] || null;
+  return variant ? `${m[2]} ${variant}` : m[2];
+};
+const taxAmountFor = (item) => {
+  const models = TAX_TABLE.models || {};
+  const key = taxModelKey(item);
+  if (key && models[key]) return { amount: Number(models[key]), fromTable: true };
+  const price = Number(item?.expectedSellPrice) || 0;
+  if (price <= 0) return null;
+  return { amount: Math.round(price * TAX_RATE), fromTable: false };
 };
 
-// توكن الإدارة جوه المواصفات: «المصدر: وكيل» أو «المصدر: بدون وكيل» — بيتحدد لكل جهاز لوحده
+// حالة الضريبة لكل جهاز على حدة. اللي مكتوب في مواصفات الجهاز نفسه بيغلب قاعدة الماركة،
+// لأن نفس الماركة بتبقى فيها وحدات وكيل (ضريبة صفر) ووحدات استيراد (عليها ضريبة).
+// المستعمل مبيتحسبش «وكيل رسمي» من الماركة لوحده — لازم مكتوب صريح، وإلا حالته مش معروفة.
+const isUsedDevice = (item) =>
+  /بطارية|دورة|cycle|مستعمل|مستعمله|مستعملة/i.test(String(item?.specs || "")) &&
+  !/جديد|\bnew\b/i.test(String(item?.specs || ""));
+const taxStateOf = (item, hasAgent, sourceOverride) => {
+  const specs = String(item?.specs || "");
+  if (sourceOverride === "exempt" || sourceOverride === "agent") return "exempt";
+  if (sourceOverride === "unknown") return "unknown";
+  if (sourceOverride === "no-agent") return "taxed";
+  if (/الضريبة\s*لسه\s*مشتغلتش|الضريبة\s*لم\s*تعمل/i.test(specs)) return "unknown";
+  if (/معفي\s*من\s*الضريبة|معفى\s*من\s*الضريبة|(?:^|[،,\s])معفي(?:[،,\s]|$)|(?:^|[،,\s])معفى(?:[،,\s]|$)/i.test(specs)) return "exempt";
+  if (/عليه\s*ضريبة|عليها\s*ضريبة|علية\s*ضريبة/i.test(specs)) return "taxed";
+  if (hasAgent && !isUsedDevice(item)) return "exempt";
+  return "unknown";
+};
+
+// توكن الإدارة جوه المواصفات: «المصدر: وكيل» / «بدون وكيل» / «معفي» / «مش معروفة» — بيتحدد لكل جهاز لوحده
+const SOURCE_LABELS = {
+  agent: "وكيل",
+  "no-agent": "بدون وكيل",
+  exempt: "معفي",
+  unknown: "مش معروفة",
+};
 const stripSourceToken = (specs) =>
   String(specs || "")
-    .replace(/(?:^|[،,])\s*المصدر\s*:\s*(?:بدون\s*وكيل|وكيل)\s*/g, "،")
+    .replace(/(?:^|[،,])\s*المصدر\s*:\s*(?:بدون\s*وكيل|وكيل|معفي|معفى|مش\s*معروفة|مش\s*معلومة)\s*/g, "،")
     .replace(/[،,]\s*[،,]+/g, "،")
     .replace(/^[\s،,]+|[\s،,]+$/g, "")
     .trim();
 const withSourceToken = (specs, source) => {
   const base = stripSourceToken(specs);
-  if (source !== "agent" && source !== "no-agent") return base;
-  const label = source === "agent" ? "وكيل" : "بدون وكيل";
+  const label = SOURCE_LABELS[source];
+  if (!label) return base;
   return base ? `${base}، المصدر: ${label}` : `المصدر: ${label}`;
 };
 const explicitSource = (specs) => {
-  const m = String(specs || "").match(/المصدر\s*:\s*(بدون\s*وكيل|وكيل)/);
+  const m = String(specs || "").match(/المصدر\s*:\s*(بدون\s*وكيل|وكيل|معفي|معفى|مش\s*معروفة|مش\s*معلومة)/);
   if (!m) return "";
-  return /^بدون/.test(m[1]) ? "no-agent" : "agent";
+  const v = m[1];
+  if (/^بدون/.test(v)) return "no-agent";
+  if (/^وكيل/.test(v)) return "agent";
+  if (/^معف/.test(v)) return "exempt";
+  return "unknown";
 };
 
 const DeviceCard = ({ item, isFocused }) => {
@@ -553,7 +577,10 @@ const DeviceCard = ({ item, isFocused }) => {
   const agent = brand ? BRAND_AGENTS[brand] : null;
   const sourceOverride = explicitSource(item.specs);
   const hasAgent = sourceOverride ? sourceOverride === "agent" : Boolean(agent);
-  const taxAmount = hasAgent ? 0 : taxAmountFor(item);
+  // الضريبة: معفي = «معفي»؛ عليه ضريبة = ٣٨٫٥٪ من سعر الجهاز؛ مش معروفة = تتأكد من تليفوني
+  const taxState = showsTaxStatus(item) ? taxStateOf(item, hasAgent, sourceOverride) : null;
+  const tax = taxState === "taxed" ? taxAmountFor(item) : null;
+  const taxAmount = tax ? tax.amount : 0;
   // البطارية بتفضل ظاهرة دايمًا: وحدتين بنفس الاسم والسعة بيفرقوا بيها
   const batteryBadge = badges.find((b) => /^بطارية/.test(b.label));
   const ordered = batteryBadge ? [batteryBadge, ...badges.filter((b) => b !== batteryBadge)] : badges;
@@ -623,40 +650,36 @@ const DeviceCard = ({ item, isFocused }) => {
             </button>
           )}
         </div>
-        {showsTaxStatus(item) && (
+        {taxState === "exempt" && agent && hasAgent && (sourceOverride === "agent" || !isUsedDevice(item)) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            {hasAgent ? (
+            <span
+              title="بضاعة وكيل رسمي في مصر، مسجلة وضريبتها مسددة"
+              className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-emerald-300/25 bg-emerald-400/10 text-emerald-200"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
+              وكيل رسمي · {agent.name}
+            </span>
+          </div>
+        )}
+        {(taxState === "taxed" || taxState === "unknown") && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1">
+            {taxState === "taxed" && taxAmount > 0 ? (
               <>
                 <span
-                  title="بضاعة وكيل رسمي في مصر، مسجلة وضريبتها مسددة"
-                  className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-emerald-300/25 bg-emerald-400/10 text-emerald-200"
+                  title="مبلغ تقديري: ٣٨٫٥٪ من سعر الجهاز. الرقم الملزم بيطلع من تطبيق تليفوني برقم IMEI."
+                  className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.07] text-slate-200 whitespace-nowrap"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-                  وكيل رسمي{agent ? ` · ${agent.name}` : ""}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-emerald-300/25 bg-emerald-400/10 text-emerald-200 whitespace-nowrap">
-                  ضريبة الاستيراد 0 ج.م
+                  ضريبة الاستيراد {tax && tax.fromTable ? "" : "≈ "}
+                  <span dir="ltr">{taxAmount.toLocaleString()}</span> ج.م
                 </span>
               </>
             ) : (
-              <>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-amber-300/30 bg-amber-400/10 text-amber-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-                  بدون وكيل
-                </span>
-                {taxAmount ? (
-                  <span
-                    title="مبلغ تقديري من جداول منشورة، مش الرقم الرسمي. الرقم الملزم بيطلع من تطبيق تليفوني برقم IMEI."
-                    className="inline-flex items-center gap-1 text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.07] text-slate-200 whitespace-nowrap"
-                  >
-                    ضريبة تقريبية <span dir="ltr">{taxAmount.toLocaleString()}</span> ج.م
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center text-[10px] font-bold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.07] text-slate-300">
-                    الضريبة حسب الموديل
-                  </span>
-                )}
-              </>
+              <span
+                title="حالة ضريبة الاستيراد مش متأكدة عندنا. أكّدها معانا على واتساب قبل الشراء."
+                className="inline-flex items-center text-[10px] font-semibold leading-4 px-1.5 py-0.5 rounded-md border border-white/10 bg-white/[0.05] text-slate-400"
+              >
+                الضريبة: اتأكد منّا
+              </span>
             )}
           </div>
         )}
@@ -2691,9 +2714,11 @@ export default function App() {
                 >
                   <option value="">تلقائي حسب الماركة</option>
                   <option value="agent">وكيل رسمي (ضريبة صفر)</option>
+                  <option value="exempt">معفي</option>
                   <option value="no-agent">بدون وكيل (عليه ضريبة)</option>
+                  <option value="unknown">مش معروفة</option>
                 </select>
-                <p className="text-[11px] text-slate-500 mt-1">تلقائي معناه: لو الماركة ليها وكيل رسمي في مصر تتحسب وكيل وضريبتها صفر، وإلا تبقى بدون وكيل.</p>
+                <p className="text-[11px] text-slate-500 mt-1">تلقائي معناه: الماركة اللي ليها وكيل رسمي في مصر تتحسب وكيل — لكن المستعمل مايتحسبش وكيل رسمي لوحده، حالته تبقى «مش معروفة» لحد ما تتأكد من تليفوني بالـIMEI.</p>
               </div>
 
               {isAdmin && (
@@ -2836,7 +2861,6 @@ export default function App() {
     </div>
   );
     }
-
 
 
 

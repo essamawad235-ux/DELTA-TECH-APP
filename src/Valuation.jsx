@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { SiteFooter } from './Hero.jsx';
+import MODELS_DATA from './valuationModels.json';
 
 const WA = '201111860871';
-const MODELS = ['iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max', 'iPhone 12', 'iPhone 12 Pro', 'iPhone 12 Pro Max',
-  'iPhone 13', 'iPhone 13 Pro', 'iPhone 13 Pro Max', 'iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max',
-  'iPhone 15', 'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max', 'iPhone 16', 'iPhone 16 Plus', 'iPhone 16 Pro',
-  'iPhone 16 Pro Max', 'iPhone 17', 'iPhone 17 Pro', 'iPhone 17 Pro Max', 'iPhone 18 Pro', 'iPhone 18 Pro Max', 'iPhone Air'];
-const STORAGES = [64, 128, 256, 512, 1024];
+// القايمة جاية من نفس بيانات التسعير (src/valuationModels.json) — مفيش موديل/سعة من غير سعر.
+const MODEL_KEYS = Object.keys(MODELS_DATA.models || {});
+const MODELS = MODEL_KEYS.map((k) => 'iPhone ' + k);
+const STORAGES_FOR = (label) => {
+  const key = String(label || '').replace(/^iPhone\s*/i, '');
+  return (MODELS_DATA.models || {})[key] || [];
+};
 
 const DEMO_UI = typeof window !== 'undefined' && /[?&]demo=1/.test(window.location.search);
 const card = 'bg-gradient-to-b from-white/[0.05] to-white/[0.02] border border-white/10 rounded-3xl p-5 sm:p-8 scroll-mt-28';
@@ -28,7 +31,7 @@ function Check({ checked, onChange, children }) {
 }
 
 function ValuationForm() {
-  const [f, setF] = useState({ model: 'iPhone 13', storage: 128, tax: 'exempt', battery: '', back: false, screen: false, noBox: false, defect: false, notes: '' });
+  const [f, setF] = useState({ model: 'iPhone 13', storage: 128, tax: 'exempt', battery: '', back: false, screen: false, noBox: false, defect: false, blocked: false, notes: '' });
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k, v) => { setF({ ...f, [k]: v }); setRes(null); };
@@ -44,7 +47,7 @@ function ValuationForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ model: f.model, storage: f.storage, tax: f.tax, battery: batteryNum, backReplaced: f.back,
-          screenReplaced: f.screen, noBox: f.noBox, otherDefect: f.defect, notes: notesClean, demo: DEMO_UI }),
+          screenReplaced: f.screen, noBox: f.noBox, otherDefect: f.defect, blocked: f.blocked, notes: notesClean, demo: DEMO_UI }),
       });
       setRes(await r.json());
     } catch (err) {
@@ -67,12 +70,17 @@ function ValuationForm() {
       {DEMO_UI && <div className={note + ' mb-2 font-bold'}>نسخة تجريبية: أي رقم هنا مش عرض حقيقي ومش معتمد.</div>}
       <form onSubmit={send}>
         <label className={lbl}>الموديل</label>
-        <select className={input} value={f.model} onChange={(e) => set('model', e.target.value)}>
+        <select className={input} value={f.model} onChange={(e) => {
+          const next = e.target.value;
+          const list = STORAGES_FOR(next);
+          setF({ ...f, model: next, storage: list.includes(f.storage) ? f.storage : list[0] });
+          setRes(null);
+        }}>
           {MODELS.map((m) => <option key={m}>{m}</option>)}
         </select>
         <label className={lbl}>المساحة</label>
         <select className={input} value={f.storage} onChange={(e) => set('storage', Number(e.target.value))}>
-          {STORAGES.map((s) => <option key={s} value={s}>{s >= 1024 ? '1TB' : s + 'GB'}</option>)}
+          {STORAGES_FOR(f.model).map((s) => <option key={s} value={s}>{s >= 1024 ? '1TB' : s + 'GB'}</option>)}
         </select>
         <label className={lbl}>الضريبة</label>
         <select className={input} value={f.tax} onChange={(e) => set('tax', e.target.value)}>
@@ -87,18 +95,21 @@ function ValuationForm() {
         <Check checked={f.screen} onChange={(v) => set('screen', v)}>الشاشة متغيّرة</Check>
         <Check checked={f.noBox} onChange={(v) => set('noBox', v)}>من غير علبة</Check>
         <Check checked={f.defect} onChange={(v) => set('defect', v)}>فيه عيب تاني (كاميرا، بصمة الوش، شاحن...)</Check>
+        <Check checked={f.blocked} onChange={(v) => set('blocked', v)}>الجهاز مكبوت (مقفول أو محظور)</Check>
         <label className={lbl}>ملاحظات عن الجهاز (اختياري)</label>
         <textarea className={input} rows={3} maxLength={500} value={f.notes} placeholder="مثلاً: حالته، أي عيوب أو إصلاحات، الإكسسوارات، والسعر اللي ناوي عليه" onChange={(e) => set('notes', e.target.value)} />
         <div className="text-xs text-slate-500 mt-1">{String(f.notes || '').length} / 500</div>
         <button className={btn + ' mt-4'} type="submit" disabled={busy}>{busy ? 'جاري حساب التقييم…' : 'احسب التقييم المبدئي'}</button>
       </form>
-      <p className="text-xs text-slate-400 mt-3">جهازك أندرويد أو موديل مش في القائمة؟ <a className="text-emerald-300 font-bold" href={waAhmed('عايز أبيع أو أبدّل جهازي، وده الموديل والحالة: ')} target="_blank" rel="noreferrer">ابعته على واتساب وهنقيّمه بعد الفحص</a>.</p>
+      <p className="text-xs text-slate-400 mt-3">موديلك مش في القايمة؟ <a className="text-emerald-300 font-bold" href={waAhmed('عايز أبيع أو أبدّل جهازي، وده الموديل والحالة: ')} target="_blank" rel="noreferrer">كلمنا واتساب وهنقيّمه بعد الفحص</a>.</p>
 
       {res && res.status === 'ok' && (
         <div className="mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
           {res.demo && <div className={note + ' mb-3 font-bold'}>
             نسخة تجريبية: الأرقام دي مش عرض حقيقي.</div>}
           <div className="text-xl font-bold text-cyan-400">{fmt(res.low)} إلى {fmt(res.high)} ج.م</div>
+          {res.reason && <div className="text-xs text-cyan-200/80 mt-1">إزاي طلع الرقم: {res.reason}</div>}
+          {res.basis && <div className="text-xs text-slate-500 mt-1">{res.basis}{res.confidence ? ` · الثقة: ${res.confidence === 'high' ? 'عالية' : res.confidence === 'medium' ? 'متوسطة' : 'مقبولة'}` : ''}</div>}
           <div className="text-sm text-slate-300 mt-2">{spec}{f.noBox ? '' : '، بالعلبة'}{!f.back && !f.screen && !f.defect ? '، من غير تغيير قطع ولا عيوب معلنة' : ''}</div>
           <div className="text-sm text-slate-400 mt-1">ده سعر شراء تقريبي من المحل، مش سعر بيعه. السعر النهائي بعد الفحص في الفرع.</div>
         </div>
@@ -106,6 +117,11 @@ function ValuationForm() {
       {res && res.status === 'invalid_battery' && (
         <div className="mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">
           اكتب نسبة البطارية الحقيقية زي ما هي ظاهرة في إعدادات الجهاز (من 50 لـ 100) عشان تقدر تاخد تقييم.
+        </div>
+      )}
+      {res && res.status === 'blocked' && (
+        <div className="mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm font-bold">
+          الجهاز المكبوت محتاج فحص قبل ما نحدد سعر — كلمنا واتساب.
         </div>
       )}
       {res && res.status === 'inspection' && (
