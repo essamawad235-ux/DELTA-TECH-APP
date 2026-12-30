@@ -1,6 +1,6 @@
 import React from 'react';
 
-// زينة الكريسماس: قبعة على اللوجو، سلسلة لمبات أعلى الصفحة، وكرات معلّقة.
+// زينة الكريسماس: قبعة على اللوجو، فرع صنوبر على الهيدر، كرات معلّقة، وكرات على الكروت.
 // كل الحركة CSS خفيفة (opacity/transform بس) وبتقف خالص مع prefers-reduced-motion.
 
 export const XMAS = {
@@ -9,7 +9,7 @@ export const XMAS = {
   gold: '#d4af37',
 };
 
-// قبعة بابا نويل — SVG صغيرة بتتحط فوق اللوجو
+// قبعة بابا نويل — SVG صغيرة بتتحط فوق اللوجو وفوق كروت الأجهزة
 export function SantaHat({ className = '' }) {
   return (
     <svg viewBox="0 0 64 48" aria-hidden="true" className={className}>
@@ -21,30 +21,65 @@ export function SantaHat({ className = '' }) {
   );
 }
 
-// سلسلة لمبات: SVG على عرض الصفحة، كل لمبة بتنوّر بالتناوب
-export function Garland({ bulbs = 16 }) {
+// فرع صنوبر على طول الهيدر + لمبات صفراء دافية + كرات حمراء/دهبي
+export function Garland({ bulbs = 18 }) {
   const w = 1200;
   const step = w / (bulbs - 1);
-  const colors = [XMAS.red, XMAS.green, XMAS.gold];
+  const balls = [3, 8, 13];
+  const needle = (x, y, len, angle, key) => {
+    const rad = (angle * Math.PI) / 180;
+    return (
+      <line
+        key={key}
+        x1={x}
+        y1={y}
+        x2={x + Math.cos(rad) * len}
+        y2={y + Math.sin(rad) * len}
+        stroke="#1b5e20"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity=".95"
+      />
+    );
+  };
   return (
     <div aria-hidden="true" className="dt-garland pointer-events-none fixed inset-x-0 top-0 z-40">
-      <svg viewBox={`0 0 ${w} 64`} preserveAspectRatio="none" className="w-full h-12 sm:h-14">
-        <path
-          d={`M0 6 Q ${w / 2} 34 ${w} 6`}
-          fill="none"
-          stroke="rgba(148,163,184,.45)"
-          strokeWidth="2"
-        />
+      <svg viewBox={`0 0 ${w} 72`} preserveAspectRatio="none" className="w-full h-14 sm:h-16">
+        {/* الفرع نفسه */}
+        <path d={`M0 8 Q ${w / 2} 44 ${w} 8`} fill="none" stroke="#14532d" strokeWidth="7" strokeLinecap="round" />
+        <path d={`M0 8 Q ${w / 2} 44 ${w} 8`} fill="none" stroke="#166534" strokeWidth="4" strokeLinecap="round" />
+        {/* إبر الصنوبر */}
+        {Array.from({ length: 90 }).map((_, i) => {
+          const t = i / 89;
+          const x = t * w;
+          const y = 8 + Math.sin(Math.PI * t) * 36;
+          const side = i % 2 === 0 ? 1 : -1;
+          return needle(x, y, 7 + (i % 3), side > 0 ? 55 + (i % 12) : 125 - (i % 12), `n${i}`);
+        })}
+        {/* لمبات صفراء صغيرة متدلّية */}
         {Array.from({ length: bulbs }).map((_, i) => {
           const t = i / (bulbs - 1);
           const x = i * step;
-          const y = 6 + Math.sin(Math.PI * t) * 28;
-          const c = colors[i % colors.length];
+          const y = 8 + Math.sin(Math.PI * t) * 36;
           return (
-            <g key={i} className="dt-bulb" style={{ animationDelay: `${(i % 6) * 1.4}s` }}>
-              <line x1={x} y1={y - 2} x2={x} y2={y + 4} stroke="rgba(148,163,184,.5)" strokeWidth="1.5" />
-              <circle cx={x} cy={y + 8} r="4.5" fill={c} />
-              <circle cx={x} cy={y + 8} r="9" fill={c} opacity=".22" />
+            <g key={`b${i}`} className="dt-bulb" style={{ animationDelay: `${(i % 5) * 1.6}s` }}>
+              <line x1={x} y1={y} x2={x} y2={y + 7} stroke="rgba(148,163,184,.45)" strokeWidth="1.2" />
+              <circle cx={x} cy={y + 11} r="3.4" fill="#fde68a" />
+              <circle cx={x} cy={y + 11} r="7.5" fill="#fbbf24" opacity=".28" />
+            </g>
+          );
+        })}
+        {/* كرات حمراء ودهبي */}
+        {balls.map((idx, k) => {
+          const t = idx / (bulbs - 1);
+          const x = idx * step;
+          const y = 8 + Math.sin(Math.PI * t) * 36;
+          const c = k % 2 === 0 ? XMAS.red : XMAS.gold;
+          return (
+            <g key={`o${k}`}>
+              <line x1={x} y1={y} x2={x} y2={y + 9} stroke="rgba(148,163,184,.45)" strokeWidth="1.2" />
+              <circle cx={x} cy={y + 17} r="6.5" fill={c} />
+              <circle cx={x - 2} cy={y + 15} r="2" fill="#ffffff" opacity=".45" />
             </g>
           );
         })}
@@ -53,7 +88,7 @@ export function Garland({ bulbs = 16 }) {
   );
 }
 
-// كرات/أجراس معلّقة من أعلى الشاشة — مخفية على الموبايل
+// كرات معلّقة من أعلى الشاشة — مخفية على الموبايل
 export function Ornaments() {
   const items = [
     { left: '8%', color: XMAS.red, size: 26, delay: '0s' },
