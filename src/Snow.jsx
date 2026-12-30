@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
-// تلج خفيف فوق الصفحة كلها. canvas واحد، ~٤٠ ندفة، ٣٠ إطار/ثانية كحد أقصى،
-// بيتوقف لو المستخدم طلب تقليل الحركة أو التاب مش ظاهر. مفيش أي تفاعل (pointer-events: none).
+// تلج فوق الصفحة كلها: canvas واحد، ندف على شكل نجمة تلج ❄، ٣٠ إطار/ثانية كحد أقصى،
+// بيبدأ من أول لحظة، وبيتوقف بس لو المستخدم طلب تقليل الحركة. مفيش أي تفاعل (pointer-events: none).
 export default function Snow({ flakes = 40 }) {
   const ref = useRef(null);
 
@@ -18,6 +18,31 @@ export default function Snow({ flakes = 40 }) {
     let h = 0;
     let dpr = 1;
     const dots = [];
+    const sprites = {};
+
+    // ندفة واحدة مرسومة مرة واحدة لكل مقاس، وبعدها بنرسمها كصورة — أرخص بكتير من رسم ٦ خطوط × ٤٠ ندفة كل إطار
+    const makeSprite = (r, px) => {
+      const size = Math.ceil(r * 2 * px) + 2;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+      g.strokeStyle = '#eaf6ff';
+      g.lineWidth = Math.max(1, px * 0.9);
+      g.lineCap = 'round';
+      for (let i = 0; i < 3; i += 1) {
+        const a = (Math.PI / 3) * i;
+        const dx = Math.cos(a) * r * px;
+        const dy = Math.sin(a) * r * px;
+        g.beginPath();
+        g.moveTo(cx - dx, cy - dy);
+        g.lineTo(cx + dx, cy + dy);
+        g.stroke();
+      }
+      return c;
+    };
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -26,20 +51,27 @@ export default function Snow({ flakes = 40 }) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const k of Object.keys(sprites)) delete sprites[k];
     };
 
     const seed = () => {
       dots.length = 0;
       const count = w < 640 ? Math.min(20, Math.round(flakes * 0.5)) : flakes;
       for (let i = 0; i < count; i += 1) {
+        const r = 2.2 + Math.random() * 2.4;
+        const key = r < 3 ? 's' : r < 4 ? 'm' : 'l';
+        if (!sprites[key]) sprites[key] = makeSprite(key === 's' ? 2.6 : key === 'm' ? 3.4 : 4.2, dpr);
         dots.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: 1 + Math.random() * 2.2,
-          vy: 12 + Math.random() * 26, // بكسل/ثانية
-          vx: -6 + Math.random() * 12,
+          r,
+          sprite: sprites[key],
+          vy: 18 + Math.random() * 34, // بكسل/ثانية — نزول واضح
+          vx: -8 + Math.random() * 16,
           drift: Math.random() * Math.PI * 2,
-          alpha: 0.25 + Math.random() * 0.5,
+          alpha: 0.4 + Math.random() * 0.55,
+          spin: -0.6 + Math.random() * 1.2,
+          rot: Math.random() * Math.PI,
         });
       }
     };
@@ -49,7 +81,7 @@ export default function Snow({ flakes = 40 }) {
 
     let raf = 0;
     let last = 0;
-    const STEP = 1000 / 24; // سقف ٢٤ إطار/ثانية — التلج مش محتاج أكتر، وبيوفر على الموبايل
+    const STEP = 1000 / 30;
 
     const draw = (t) => {
       raf = window.requestAnimationFrame(draw);
@@ -58,43 +90,32 @@ export default function Snow({ flakes = 40 }) {
       const dt = Math.min(64, t - last) / 1000;
       last = t;
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#e8f6ff';
       for (const d of dots) {
-        d.drift += dt * 0.8;
-        d.x += d.vx * dt + Math.sin(d.drift) * 8 * dt;
+        d.drift += dt * 0.9;
+        d.x += d.vx * dt + Math.sin(d.drift) * 10 * dt;
         d.y += d.vy * dt;
-        if (d.y > h + 4) { d.y = -4; d.x = Math.random() * w; }
-        if (d.x < -4) d.x = w + 4;
-        if (d.x > w + 4) d.x = -4;
+        d.rot += d.spin * dt;
+        if (d.y > h + 8) { d.y = -8; d.x = Math.random() * w; }
+        if (d.x < -8) d.x = w + 8;
+        if (d.x > w + 8) d.x = -8;
         ctx.globalAlpha = d.alpha;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fill();
+        const s = d.r * 2;
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.rot);
+        ctx.drawImage(d.sprite, -s / 2, -s / 2, s, s);
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
     };
 
     const onResize = () => { resize(); seed(); };
     window.addEventListener('resize', onResize);
-
-    // التلج بيبدأ بعد ما الصفحة تخلص تحميل + ثانيتين، عشان مايزاحمش أول رسم ولا يزوّد
-    // وقت الحجب على الموبايل. الأولوية دايمًا للي العميل جاي يشوفه.
-    let started = false;
-    let timer = 0;
-    const start = () => {
-      if (started) return;
-      started = true;
-      raf = window.requestAnimationFrame(draw);
-    };
-    const schedule = () => { timer = window.setTimeout(start, 2000); };
-    if (document.readyState === 'complete') schedule();
-    else window.addEventListener('load', schedule, { once: true });
+    raf = window.requestAnimationFrame(draw);
 
     return () => {
-      window.clearTimeout(timer);
       window.cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('load', schedule);
     };
   }, [flakes]);
 
