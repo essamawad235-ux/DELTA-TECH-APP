@@ -1695,7 +1695,7 @@ export default function App() {
                 href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أسأل عن آيفون معين: ")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-gradient-to-l from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition"
+                className="dt-xmas-cta bg-gradient-to-l from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition"
               >
                 واتساب
               </a>
@@ -2861,7 +2861,6 @@ export default function App() {
     </div>
   );
     }
-
 
 
 
