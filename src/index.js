@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import Valuation from './Valuation.jsx';
 import Snow from './Snow.jsx';
+import { Garland, Ornaments } from './Christmas.jsx';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -21,4 +22,10 @@ ReactDOM.createRoot(extra).render(<Valuation />);
 const snowLayer = document.createElement('div');
 snowLayer.id = 'delta-snow';
 document.body.appendChild(snowLayer);
-ReactDOM.createRoot(snowLayer).render(<Snow flakes={28} />);
+ReactDOM.createRoot(snowLayer).render(
+  <>
+    <Snow flakes={40} />
+    <Garland bulbs={16} />
+    <Ornaments />
+  </>
+);
