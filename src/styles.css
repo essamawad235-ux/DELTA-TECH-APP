@@ -111,9 +111,48 @@ h1, h2, h3 { line-height: 1.4; letter-spacing: 0; }
   .dt-bulb { opacity: 1; }
 }
 /* مساحة فوق الصفحة عشان سلسلة اللمبات والكرات ما تغطّيش الهيدر */
-.dt-xmas-page { padding-top: 56px; }
+.dt-xmas-page { padding-top: 0; }
 .dt-xmas-header { top: 56px; }
 @media (max-width: 640px) {
-  .dt-xmas-page { padding-top: 48px; }
+  .dt-xmas-page { padding-top: 0; }
   .dt-xmas-header { top: 48px; }
+}
+/* التلج بيعدّي فوق الشريط السفلي وبيتكوّم على حافته */
+.dt-snow { z-index: 60; }
+.dt-bottom-bar::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -10px;
+  height: 10px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(226,240,255,0), rgba(226,240,255,.10));
+}
+/* الفرع كصورة واحدة + لمبات قليلة */
+.dt-garland-img { height: 56px; background-repeat: no-repeat; background-size: 100% 100%; }
+@media (max-width: 640px) { .dt-garland-img { height: 48px; } }
+.dt-bulb-dot {
+  position: absolute;
+  top: 34px;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 9999px;
+  background: #fde68a;
+  box-shadow: 0 0 8px rgba(251,191,36,.55);
+  animation: dtBulb 10s ease-in-out infinite;
+}
+@media (max-width: 640px) { .dt-bulb-dot { top: 30px; } }
+/* قبعة بابا نويل على كل كارت: عنصر وهمي واحد، مفيش DOM زيادة */
+.dt-hat::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 11px;
+  transform: rotate(-10deg);
+  opacity: .92;
+  pointer-events: none;
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M10 34c2-13 12-24 26-24 7 0 12 3 15 8 2 4 1 8-2 11-3 3-7 4-12 4H14l-4 1Z' fill='%23c62828'/%3E%3Cpath d='M10 34c9-3 25-3 39-1 3 .3 4 2 3 5-1 3-4 4-8 3-11-3-22-3-32 1-3 1-4-1-2-8Z' fill='%23f8fafc'/%3E%3Ccircle cx='52' cy='10' r='6' fill='%23f8fafc'/%3E%3C/svg%3E") no-repeat center/contain;
 }
