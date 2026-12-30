@@ -62,9 +62,12 @@ function price(q) {
   const step = batteryStep(q.battery);
   if (step.pct) { factor *= 1 + step.pct; notes.push(`بطارية ${q.battery}٪ (${Math.round(-step.pct * 100)}٪−)`); }
 
+  // +١٢ نقطة مئوية على نسبة التقييم (٣١ ديسمبر ٢٠٢٦): نفس المعامل على كل الموديلات،
+  // والنطاق والهامش النسبي زي ما هما — السقفين بيتحركوا بنفس المعامل عشان ما يقصّوش الزيادة.
+  const LIFT = 1.17;
   // أعلى سعر شراء مايعديش ٨٢٪ من السوق، ومايعديش سعر البيع المتوقع ÷ ١٫٢ (هامش ٢٠٪ على الأقل)
-  const cap = Math.min(row.market * ((DATA.meta && DATA.meta.buyRatio) || 0.82), (row.saleLow || row.market) / 1.2);
-  const max = Math.min(Math.max(0, row.buy * factor), cap);
+  const cap = Math.min(row.market * ((DATA.meta && DATA.meta.buyRatio) || 0.82), (row.saleLow || row.market) / 1.2) * LIFT;
+  const max = Math.min(Math.max(0, row.buy * factor * LIFT), cap);
   const spread = (row.derived ? 0.06 : 0.03) + (q.tax === 'unknown' ? 0.05 : 0) + (q.defect ? 0.04 : 0);
   const high = Math.floor(max / 500) * 500;
   const low = Math.max(0, Math.min(Math.floor((max * (1 - spread)) / 500) * 500, high - 500));
