@@ -8,11 +8,9 @@ export default function Snow({ flakes = 40 }) {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
+    // التلج مايتقفلش أبدًا: تقليل الحركة أو جهاز ضعيف = ندف أقل وأبطأ، مش إيقاف
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduce && reduce.matches) return;
-    // موبايل ضعيف (أنوية قليلة) أو شاشة صغيرة جدًا: التلج بيتقفل خالص عشان الأداء
-    const weak = (navigator.hardwareConcurrency || 8) <= 4;
-    if (weak && window.innerWidth < 640) return;
+    const calm = !!(reduce && reduce.matches);
 
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
@@ -67,7 +65,9 @@ export default function Snow({ flakes = 40 }) {
 
     const seed = () => {
       dots.length = 0;
-      const count = w < 640 ? Math.min(12, Math.round(flakes * 0.3)) : flakes;
+      const base = w < 640 ? Math.min(12, Math.round(flakes * 0.3)) : flakes;
+      // أقل حاجة ٨ ندف على أي جهاز، ومع تقليل الحركة ٨ ندف بطيئة
+      const count = Math.max(8, calm ? 8 : base);
       for (let i = 0; i < count; i += 1) {
         const r = 2.2 + Math.random() * 2.4;
         const key = r < 3 ? 's' : r < 4 ? 'm' : 'l';
@@ -77,7 +77,7 @@ export default function Snow({ flakes = 40 }) {
           y: Math.random() * h,
           r,
           sprite: sprites[key],
-          vy: 26 + Math.random() * 40, // بكسل/ثانية — نزول واضح
+          vy: (26 + Math.random() * 40) * (calm ? 0.35 : 1), // بكسل/ثانية — نزول واضح
           vx: -8 + Math.random() * 16,
           drift: Math.random() * Math.PI * 2,
           alpha: 0.4 + Math.random() * 0.55,
