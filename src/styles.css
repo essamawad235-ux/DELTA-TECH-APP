@@ -35,3 +35,42 @@ h1, h2, h3 { line-height: 1.4; letter-spacing: 0; }
         .dt-invoice-actions { display: none !important; }
         .dt-invoice, .dt-invoice * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
+
+/* ===== ثيم الكريسماس (فرع preview بس) ===== */
+.dt-snow { z-index: 20; }
+.dt-xmas-badge {
+  background: linear-gradient(90deg, rgba(16,185,129,.16), rgba(251,191,36,.16));
+  border: 1px solid rgba(251,191,36,.35);
+  color: #fde68a;
+}
+.dt-xmas-card {
+  position: relative;
+  border-color: rgba(251,191,36,.45) !important;
+  box-shadow: 0 0 0 1px rgba(251,191,36,.18), 0 18px 50px -24px rgba(251,191,36,.45);
+}
+.dt-xmas-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(251,191,36,.10), transparent 60%);
+}
+.dt-xmas-cta { position: relative; overflow: hidden; }
+.dt-xmas-cta::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; width: 40%;
+  left: -60%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+  animation: dtShine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes dtShine {
+  0%, 55% { left: -60%; }
+  85%, 100% { left: 120%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-xmas-cta::before { animation: none; display: none; }
+  .dt-snow { display: none; }
+}
