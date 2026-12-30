@@ -594,11 +594,10 @@ const DeviceCard = ({ item, isFocused }) => {
   return (
     <div
       data-device-id={item.id}
-      className={`group relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 transition duration-200 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] flex items-stretch gap-2.5 hover:-translate-y-0.5 ${
+      className={`dt-hat group relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 transition duration-200 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] flex items-stretch gap-2.5 hover:-translate-y-0.5 ${
         isFocused ? "border-cyan-300 ring-2 ring-cyan-400/30" : "border-white/10 hover:border-cyan-300/40"
       }`}
     >
-      <SantaHat className="dt-card-hat absolute top-0.5 left-0.5 w-4 h-3 rotate-[-10deg] opacity-90" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 min-w-0">
           <h3
@@ -1933,7 +1932,7 @@ export default function App() {
           <Services />
         </main>
 
-        <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-[#060a12]/95 backdrop-blur-xl border-t border-white/10 px-3 py-2.5 grid grid-cols-3 gap-2">
+        <div data-snow-floor="1" className="dt-bottom-bar fixed bottom-0 inset-x-0 z-40 sm:hidden bg-[#060a12]/95 backdrop-blur-xl border-t border-white/10 px-3 py-2.5 grid grid-cols-3 gap-2">
           <a href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أستفسر عن جهاز متاح")}`} target="_blank" rel="noreferrer" className="text-center bg-gradient-to-l from-emerald-400 to-emerald-500 text-slate-950 font-extrabold text-sm py-3 rounded-xl">واتساب</a>
           <a href={`tel:${SHOP_INFO.phones[0]}`} className="text-center bg-white/10 border border-white/15 text-white font-bold text-sm py-3 rounded-xl">اتصال</a>
           <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Delta Technology Diamond Mall Hosary 6th of October")}`} target="_blank" rel="noreferrer" className="text-center bg-white/10 border border-white/15 text-white font-bold text-sm py-3 rounded-xl">الاتجاهات</a>
