@@ -598,6 +598,7 @@ const DeviceCard = ({ item, isFocused }) => {
         isFocused ? "border-cyan-300 ring-2 ring-cyan-400/30" : "border-white/10 hover:border-cyan-300/40"
       }`}
     >
+      <SantaHat className="dt-card-hat absolute top-0.5 left-0.5 w-4 h-3 rotate-[-10deg] opacity-90" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 min-w-0">
           <h3
