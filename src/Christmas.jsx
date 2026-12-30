@@ -21,69 +21,42 @@ export function SantaHat({ className = '' }) {
   );
 }
 
-// فرع صنوبر على طول الهيدر + لمبات صفراء دافية + كرات حمراء/دهبي
-export function Garland({ bulbs = 18 }) {
+// فرع صنوبر على طول الهيدر: الفرع والإبر والكرات مرسومين مرة واحدة كصورة SVG،
+// واللمبات بس هي عناصر DOM (٨ لمبات) عشان تنوّر بالتناوب. بدل ~١٤٠ عنصر.
+const GARLAND_IMG = (() => {
   const w = 1200;
-  const step = w / (bulbs - 1);
-  const balls = [3, 8, 13];
-  const needle = (x, y, len, angle, key) => {
-    const rad = (angle * Math.PI) / 180;
-    return (
-      <line
-        key={key}
-        x1={x}
-        y1={y}
-        x2={x + Math.cos(rad) * len}
-        y2={y + Math.sin(rad) * len}
-        stroke="#1b5e20"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        opacity=".95"
-      />
-    );
-  };
+  const needles = [];
+  for (let i = 0; i < 90; i += 1) {
+    const t = i / 89;
+    const x = t * w;
+    const y = 8 + Math.sin(Math.PI * t) * 36;
+    const a = (i % 2 === 0 ? 55 : 125) + (i % 12);
+    const len = 7 + (i % 3);
+    const rad = (a * Math.PI) / 180;
+    needles.push(`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + Math.cos(rad) * len).toFixed(1)}" y2="${(y + Math.sin(rad) * len).toFixed(1)}" stroke="#1b5e20" stroke-width="1.6" stroke-linecap="round"/>`);
+  }
+  const balls = [3, 8, 13].map((idx, k) => {
+    const t = idx / 17;
+    const x = idx * (w / 17);
+    const y = 8 + Math.sin(Math.PI * t) * 36;
+    const c = k % 2 === 0 ? XMAS.red : XMAS.gold;
+    return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 9}" stroke="rgba(148,163,184,.45)" stroke-width="1.2"/><circle cx="${x}" cy="${y + 17}" r="6.5" fill="${c}"/><circle cx="${x - 2}" cy="${y + 15}" r="2" fill="#fff" opacity=".45"/>`;
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 72" preserveAspectRatio="none"><path d="M0 8 Q ${w / 2} 44 ${w} 8" fill="none" stroke="#14532d" stroke-width="7" stroke-linecap="round"/><path d="M0 8 Q ${w / 2} 44 ${w} 8" fill="none" stroke="#166534" stroke-width="4" stroke-linecap="round"/>${needles.join('')}${balls.join('')}</svg>`;
+  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+})();
+
+export function Garland({ bulbs = 8 }) {
   return (
     <div aria-hidden="true" className="dt-garland pointer-events-none fixed inset-x-0 top-0 z-40">
-      <svg viewBox={`0 0 ${w} 72`} preserveAspectRatio="none" className="w-full h-14 sm:h-16">
-        {/* الفرع نفسه */}
-        <path d={`M0 8 Q ${w / 2} 44 ${w} 8`} fill="none" stroke="#14532d" strokeWidth="7" strokeLinecap="round" />
-        <path d={`M0 8 Q ${w / 2} 44 ${w} 8`} fill="none" stroke="#166534" strokeWidth="4" strokeLinecap="round" />
-        {/* إبر الصنوبر */}
-        {Array.from({ length: 90 }).map((_, i) => {
-          const t = i / 89;
-          const x = t * w;
-          const y = 8 + Math.sin(Math.PI * t) * 36;
-          const side = i % 2 === 0 ? 1 : -1;
-          return needle(x, y, 7 + (i % 3), side > 0 ? 55 + (i % 12) : 125 - (i % 12), `n${i}`);
-        })}
-        {/* لمبات صفراء صغيرة متدلّية */}
-        {Array.from({ length: bulbs }).map((_, i) => {
-          const t = i / (bulbs - 1);
-          const x = i * step;
-          const y = 8 + Math.sin(Math.PI * t) * 36;
-          return (
-            <g key={`b${i}`} className="dt-bulb" style={{ animationDelay: `${(i % 5) * 1.6}s` }}>
-              <line x1={x} y1={y} x2={x} y2={y + 7} stroke="rgba(148,163,184,.45)" strokeWidth="1.2" />
-              <circle cx={x} cy={y + 11} r="3.4" fill="#fde68a" />
-              <circle cx={x} cy={y + 11} r="7.5" fill="#fbbf24" opacity=".28" />
-            </g>
-          );
-        })}
-        {/* كرات حمراء ودهبي */}
-        {balls.map((idx, k) => {
-          const t = idx / (bulbs - 1);
-          const x = idx * step;
-          const y = 8 + Math.sin(Math.PI * t) * 36;
-          const c = k % 2 === 0 ? XMAS.red : XMAS.gold;
-          return (
-            <g key={`o${k}`}>
-              <line x1={x} y1={y} x2={x} y2={y + 9} stroke="rgba(148,163,184,.45)" strokeWidth="1.2" />
-              <circle cx={x} cy={y + 17} r="6.5" fill={c} />
-              <circle cx={x - 2} cy={y + 15} r="2" fill="#ffffff" opacity=".45" />
-            </g>
-          );
-        })}
-      </svg>
+      <div className="dt-garland-img" style={{ backgroundImage: GARLAND_IMG }} />
+      {Array.from({ length: bulbs }).map((_, i) => (
+        <span
+          key={i}
+          className="dt-bulb-dot"
+          style={{ left: `${((i + 0.5) / bulbs) * 100}%`, animationDelay: `${(i % 4) * 2.4}s` }}
+        />
+      ))}
     </div>
   );
 }
