@@ -1,4 +1,5 @@
 import LOGO from './logo.js';
+import { SantaHat } from './Christmas.jsx';
 import TAX_TABLE from './taxTable.json';
 import Hero, { Services } from './Hero.jsx';
 import { parseSpecs, TONE_CLASS } from './specs.js';
@@ -593,7 +594,7 @@ const DeviceCard = ({ item, isFocused }) => {
   return (
     <div
       data-device-id={item.id}
-      className={`group relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 transition duration-200 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] flex items-stretch gap-2.5 hover:-translate-y-0.5 ${
+      className={`dt-hat group relative overflow-hidden rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 transition duration-200 border bg-gradient-to-b from-white/[0.06] to-white/[0.02] flex items-stretch gap-2.5 hover:-translate-y-0.5 ${
         isFocused ? "border-cyan-300 ring-2 ring-cyan-400/30" : "border-white/10 hover:border-cyan-300/40"
       }`}
     >
@@ -1671,12 +1672,15 @@ export default function App() {
   // ==========================================
   if (!isStaff) {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden pb-20 sm:pb-0">
+      <div dir="rtl" className="dt-xmas-page min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden pb-20 sm:pb-0">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.14),transparent_60%)]" />
-        <header className="bg-[#060a12]/80 border-b border-white/10 sm:sticky sm:top-0 z-30 backdrop-blur-xl">
+        <header className="dt-xmas-header bg-[#060a12]/80 border-b border-white/10 sm:sticky z-30 backdrop-blur-xl">
           <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <img src={LOGO} alt={SHOP_INFO.name} width="40" height="40" className="w-10 h-10 rounded-xl ring-1 ring-white/15 object-cover" />
+              <div className="relative shrink-0">
+                <img src={LOGO} alt={SHOP_INFO.name} width="40" height="40" className="w-10 h-10 rounded-xl ring-1 ring-white/15 object-cover" />
+                <SantaHat className="absolute -top-3 -left-2 w-8 h-6 rotate-[-12deg] drop-shadow-[0_2px_4px_rgba(0,0,0,.45)]" />
+              </div>
               <div className="min-w-0">
                 <h1 className="text-base sm:text-lg font-extrabold tracking-[0.12em] text-white leading-tight">{SHOP_INFO.name}</h1>
                 <p className="text-[11px] text-slate-400 truncate">{SHOP_INFO.address}</p>
@@ -1695,7 +1699,7 @@ export default function App() {
                 href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أسأل عن آيفون معين: ")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-gradient-to-l from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition"
+                className="dt-xmas-cta bg-gradient-to-l from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition"
               >
                 واتساب
               </a>
@@ -1928,7 +1932,7 @@ export default function App() {
           <Services />
         </main>
 
-        <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-[#060a12]/95 backdrop-blur-xl border-t border-white/10 px-3 py-2.5 grid grid-cols-3 gap-2">
+        <div data-snow-floor="1" className="dt-bottom-bar fixed bottom-0 inset-x-0 z-40 sm:hidden bg-[#060a12]/95 backdrop-blur-xl border-t border-white/10 px-3 py-2.5 grid grid-cols-3 gap-2">
           <a href={`https://wa.me/${SHOP_INFO.whatsapp}?text=${encodeURIComponent("عايز أستفسر عن جهاز متاح")}`} target="_blank" rel="noreferrer" className="text-center bg-gradient-to-l from-emerald-400 to-emerald-500 text-slate-950 font-extrabold text-sm py-3 rounded-xl">واتساب</a>
           <a href={`tel:${SHOP_INFO.phones[0]}`} className="text-center bg-white/10 border border-white/15 text-white font-bold text-sm py-3 rounded-xl">اتصال</a>
           <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Delta Technology Diamond Mall Hosary 6th of October")}`} target="_blank" rel="noreferrer" className="text-center bg-white/10 border border-white/15 text-white font-bold text-sm py-3 rounded-xl">الاتجاهات</a>
@@ -2861,7 +2865,6 @@ export default function App() {
     </div>
   );
     }
-
 
 
 

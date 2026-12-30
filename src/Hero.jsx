@@ -1,4 +1,5 @@
 import React from 'react';
+import { WarmBokeh, GiftIcon } from './Christmas.jsx';
 
 const WA = '201111860871';
 const wa = (t) => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -58,6 +59,7 @@ export function Hero({ devices = [] }) {
   };
   return (
     <section dir="rtl" className="relative">
+      <WarmBokeh />
       <style>{`
         @keyframes dtUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
         .dt-up{animation:dtUp .7s ease both}
@@ -69,6 +71,9 @@ export function Hero({ devices = [] }) {
       <div className="relative max-w-6xl mx-auto px-4 pt-10 pb-6 md:pt-16 space-y-12">
         <div className="grid md:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
           <div className="space-y-6">
+            <div className="dt-up dt-xmas-badge inline-flex items-center gap-2 text-xs font-bold rounded-full px-3.5 py-1.5">
+              <span aria-hidden="true">❄</span> عيد ميلاد مجيد · كل سنة وأنتم طيبين
+            </div>
             <div className="dt-up inline-flex items-center gap-2 text-xs font-semibold text-emerald-200 bg-emerald-400/10 border border-emerald-300/20 rounded-full px-3.5 py-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400" /> الحصري، 6 أكتوبر · {shopOpenNow() ? 'مفتوح دلوقتي' : 'مواعيدنا من 12 ظهرًا'}
             </div>
@@ -79,11 +84,11 @@ export function Hero({ devices = [] }) {
               شوف الأجهزة المتاحة، أو قيّم جهازك مبدئياً، والسعر النهائي بعد الفحص في الفرع.
             </p>
             <div className="dt-up3 flex flex-wrap gap-3">
-              <button type="button" onClick={go('devices')} className="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-cyan-300 to-emerald-300 hover:brightness-110 text-slate-950 font-extrabold shadow-lg shadow-cyan-400/20 transition">
-                اشتري جهاز
+              <button type="button" onClick={go('devices')} className="dt-xmas-btn inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl hover:brightness-110 font-extrabold shadow-lg shadow-red-900/30 transition">
+                <GiftIcon className="w-4 h-4" /> اشتري جهاز
               </button>
-              <button type="button" onClick={go('valuation')} className="px-7 py-3.5 rounded-2xl border border-white/15 bg-white/[0.04] text-slate-100 hover:bg-white/10 font-bold transition">
-                بيع أو بدّل جهازك
+              <button type="button" onClick={go('valuation')} className="dt-xmas-btn-alt inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl border font-bold transition">
+                <GiftIcon className="w-4 h-4" /> بيع أو بدّل جهازك
               </button>
             </div>
             <div className="dt-up3 flex flex-wrap gap-2 pt-1">
@@ -96,7 +101,7 @@ export function Hero({ devices = [] }) {
           {featured && (
           <div className="dt-up2 relative">
             <div aria-hidden="true" className="absolute -inset-6 bg-[radial-gradient(circle,rgba(52,211,153,0.18),transparent_65%)] blur-2xl" />
-            <div className="relative rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-5 backdrop-blur">
+            <div className="relative rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-5 backdrop-blur dt-xmas-card">
               <img src="/iphone17-hero.jpg" alt={`${featured.deviceName} ${cleanSpecs(featured.specs)}`} className="w-full h-64 sm:h-72 rounded-2xl object-cover ring-1 ring-white/10" />
               <div className="pt-5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
@@ -105,7 +110,7 @@ export function Hero({ devices = [] }) {
                 </div>
                 <div className="text-xl font-extrabold text-white">{featured.deviceName}</div>
                 <div className="text-xs text-slate-400 leading-relaxed">{cleanSpecs(featured.specs)}</div>
-                <a href={wa(`عايز أحجز ${featured.deviceName} بسعر ${featuredPrice.toLocaleString('en-US')}`)} target="_blank" rel="noreferrer" className="block text-center mt-3 px-5 py-3 rounded-2xl bg-gradient-to-l from-emerald-400 to-emerald-500 hover:brightness-110 text-slate-950 font-extrabold transition">
+                <a href={wa(`عايز أحجز ${featured.deviceName} بسعر ${featuredPrice.toLocaleString('en-US')}`)} target="_blank" rel="noreferrer" className="dt-xmas-cta block text-center mt-3 px-5 py-3 rounded-2xl bg-gradient-to-l from-emerald-400 to-emerald-500 hover:brightness-110 text-slate-950 font-extrabold transition">
                   احجزه على واتساب
                 </a>
               </div>
@@ -174,4 +179,3 @@ export function SiteFooter() {
     </footer>
   );
 }
-
