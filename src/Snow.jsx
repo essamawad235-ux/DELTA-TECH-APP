@@ -30,7 +30,7 @@ export default function Snow({ flakes = 40 }) {
 
     const seed = () => {
       dots.length = 0;
-      const count = w < 640 ? Math.min(14, Math.round(flakes * 0.5)) : flakes;
+      const count = w < 640 ? Math.min(20, Math.round(flakes * 0.5)) : flakes;
       for (let i = 0; i < count; i += 1) {
         dots.push({
           x: Math.random() * w,
