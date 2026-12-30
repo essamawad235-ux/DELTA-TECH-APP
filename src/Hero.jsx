@@ -1,4 +1,5 @@
 import React from 'react';
+import { WarmBokeh, GiftIcon } from './Christmas.jsx';
 
 const WA = '201111860871';
 const wa = (t) => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -58,6 +59,7 @@ export function Hero({ devices = [] }) {
   };
   return (
     <section dir="rtl" className="relative">
+      <WarmBokeh />
       <style>{`
         @keyframes dtUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
         .dt-up{animation:dtUp .7s ease both}
@@ -82,11 +84,11 @@ export function Hero({ devices = [] }) {
               شوف الأجهزة المتاحة، أو قيّم جهازك مبدئياً، والسعر النهائي بعد الفحص في الفرع.
             </p>
             <div className="dt-up3 flex flex-wrap gap-3">
-              <button type="button" onClick={go('devices')} className="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-cyan-300 to-emerald-300 hover:brightness-110 text-slate-950 font-extrabold shadow-lg shadow-cyan-400/20 transition">
-                اشتري جهاز
+              <button type="button" onClick={go('devices')} className="dt-xmas-btn inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl hover:brightness-110 font-extrabold shadow-lg shadow-red-900/30 transition">
+                <GiftIcon className="w-4 h-4" /> اشتري جهاز
               </button>
-              <button type="button" onClick={go('valuation')} className="px-7 py-3.5 rounded-2xl border border-white/15 bg-white/[0.04] text-slate-100 hover:bg-white/10 font-bold transition">
-                بيع أو بدّل جهازك
+              <button type="button" onClick={go('valuation')} className="dt-xmas-btn-alt inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl border font-bold transition">
+                <GiftIcon className="w-4 h-4" /> بيع أو بدّل جهازك
               </button>
             </div>
             <div className="dt-up3 flex flex-wrap gap-2 pt-1">
