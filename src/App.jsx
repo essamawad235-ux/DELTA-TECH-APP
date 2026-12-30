@@ -1,4 +1,5 @@
 import LOGO from './logo.js';
+import { SantaHat } from './Christmas.jsx';
 import TAX_TABLE from './taxTable.json';
 import Hero, { Services } from './Hero.jsx';
 import { parseSpecs, TONE_CLASS } from './specs.js';
@@ -1671,12 +1672,15 @@ export default function App() {
   // ==========================================
   if (!isStaff) {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden pb-20 sm:pb-0">
+      <div dir="rtl" className="dt-xmas-page min-h-screen bg-[#060a12] text-slate-100 font-sans relative overflow-x-hidden pb-20 sm:pb-0">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.14),transparent_60%)]" />
-        <header className="bg-[#060a12]/80 border-b border-white/10 sm:sticky sm:top-0 z-30 backdrop-blur-xl">
+        <header className="dt-xmas-header bg-[#060a12]/80 border-b border-white/10 sm:sticky z-30 backdrop-blur-xl">
           <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <img src={LOGO} alt={SHOP_INFO.name} width="40" height="40" className="w-10 h-10 rounded-xl ring-1 ring-white/15 object-cover" />
+              <div className="relative shrink-0">
+                <img src={LOGO} alt={SHOP_INFO.name} width="40" height="40" className="w-10 h-10 rounded-xl ring-1 ring-white/15 object-cover" />
+                <SantaHat className="absolute -top-3 -left-2 w-8 h-6 rotate-[-12deg] drop-shadow-[0_2px_4px_rgba(0,0,0,.45)]" />
+              </div>
               <div className="min-w-0">
                 <h1 className="text-base sm:text-lg font-extrabold tracking-[0.12em] text-white leading-tight">{SHOP_INFO.name}</h1>
                 <p className="text-[11px] text-slate-400 truncate">{SHOP_INFO.address}</p>
