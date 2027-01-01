@@ -2344,7 +2344,7 @@ export default function App() {
             </div>
             {leadsState === "denied" && (
               <div className="px-4 py-3 bg-amber-500/10 border-b border-amber-500/30 text-amber-200 text-xs leading-relaxed">
-                مش قادر أقرأ الطلبات: قاعدة البيانات بترفض القراءة للحساب ده. الطلبات بتتسجل من السيرفر، والقراءة للأدمن بس.
+                الطلبات مش ظاهرة لسه: قاعدة البيانات بترفض القراءة للحساب ده. أول ما قاعدة القراءة للأدمن تتظبط، الطلبات اللي بتتسجل من فورم التقييم هتظهر هنا.
               </div>
             )}
             {leadsState === "loading" ? (
