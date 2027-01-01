@@ -19,6 +19,7 @@ import {
   doc,
   onSnapshot,
   getDoc,
+  getDocs,
   query,
   orderBy,
   limit,
@@ -1046,6 +1047,35 @@ export default function App() {
     };
   }, [isAdmin]);
 
+  // طلبات التقييم (leads): الفورم بيكتبها في Firestore من غير تسجيل دخول، والقراءة للأدمن بس
+  const [leads, setLeads] = useState([]);
+  const [leadsState, setLeadsState] = useState("idle");
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    setLeadsState("loading");
+    const leadsRef = query(
+      collection(db, "artifacts", appId, "public", "data", "leads"),
+      orderBy("at", "desc"),
+      limit(200)
+    );
+    getDocs(leadsRef)
+      .then((snap) => {
+        if (cancelled) return;
+        setLeads(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setLeadsState("ok");
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("leads read error:", err);
+        setLeads([]);
+        setLeadsState("denied");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, activeTab]);
+
   // تسجيل حركة في سجل الرقابة
   const recordAuditLog = async (actionType, deviceName, details = "") => {
     if (!user?.email) return;
@@ -1658,6 +1688,12 @@ export default function App() {
     });
   };
 
+  const formatLeadDate = (iso) => {
+    const d = iso ? new Date(iso) : null;
+    if (!d || Number.isNaN(d.getTime())) return "—";
+    return d.toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" });
+  };
+
   if (authLoading) {
     return (
       <div dir="rtl" className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-4">
@@ -2047,6 +2083,14 @@ export default function App() {
                 >
                   سجل الرقابة ({auditLogs.length})
                 </button>
+                <button
+                  onClick={() => setActiveTab("leads")}
+                  className={`px-3 py-1.5 rounded-lg font-medium transition ${
+                    activeTab === "leads" ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  طلبات التقييم ({leads.length})
+                </button>
               </div>
             )}
 
@@ -2291,6 +2335,71 @@ export default function App() {
                 </tbody>
               </table>
             </div>
+          </div>
+        ) : isAdmin && activeTab === "leads" ? (
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+              <h2 className="text-base font-bold text-emerald-300">طلبات التقييم من الموقع</h2>
+              <span className="text-xs text-slate-400">آخر {leads.length} طلب</span>
+            </div>
+            {leadsState === "denied" && (
+              <div className="px-4 py-3 bg-amber-500/10 border-b border-amber-500/30 text-amber-200 text-xs leading-relaxed">
+                مش قادر أقرأ الطلبات: قاعدة البيانات بترفض القراءة للحساب ده. الطلبات بتتسجل من السيرفر، والقراءة للأدمن بس.
+              </div>
+            )}
+            {leadsState === "loading" ? (
+              <div className="py-12 text-center text-slate-400 text-sm">جاري تحميل الطلبات...</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-right text-sm">
+                  <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800">
+                    <tr>
+                      <th className="py-3 px-4 font-medium">الوقت</th>
+                      <th className="py-3 px-4 font-medium">الجهاز</th>
+                      <th className="py-3 px-4 font-medium">العرض</th>
+                      <th className="py-3 px-4 font-medium">الحالة</th>
+                      <th className="py-3 px-4 font-medium">ملاحظات العميل</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/70">
+                    {leads.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-10 text-center text-slate-500">
+                          مفيش طلبات تقييم متسجلة لحد الآن.
+                        </td>
+                      </tr>
+                    ) : (
+                      leads.map((l) => (
+                        <tr key={l.id} className="hover:bg-slate-800/40">
+                          <td className="py-3 px-4 text-xs text-slate-400">{formatLeadDate(l.at)}</td>
+                          <td className="py-3 px-4 text-slate-200">
+                            <span className="font-semibold text-white">{l.model} {l.storage}GB</span>
+                            <div className="text-[11px] text-slate-400 mt-0.5">
+                              {l.tax === "exempt" ? "معفي من الضريبة" : l.tax === "taxed" ? "عليه ضريبة" : "الضريبة مش معروفة"}
+                              {" · "}بطارية {l.battery}%
+                              {l.backReplaced ? " · ظهر متغيّر" : ""}
+                              {l.screenReplaced ? " · شاشة متغيّرة" : ""}
+                              {l.noBox ? " · بدون كرتونة" : ""}
+                              {l.otherDefect ? " · فيه عيب" : ""}
+                              {l.blocked ? " · مكبوت" : ""}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 font-bold text-emerald-300">
+                            {Number(l.low) > 0
+                              ? `${Number(l.low).toLocaleString("en-US")} – ${Number(l.high).toLocaleString("en-US")} ج.م`
+                              : "محتاج فحص"}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-slate-300">
+                            {l.status === "ok" ? "اتقيّم" : l.status === "blocked" ? "مكبوت" : "محتاج فحص"}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-slate-400 max-w-[22rem]">{l.notes || "—"}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         ) : (
           <>
